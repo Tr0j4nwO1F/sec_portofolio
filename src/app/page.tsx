@@ -27,8 +27,8 @@ const CERTIFICATIONS = [
 ];
 
 const CERTIFICATES = [
-  { name: "Pre Security", provider: "TRYHACKME", icon: "/presecurity.png" },
-  { name: "Cyber Security 101", provider: "TRYHACKME", icon: "/cybersec101.webp" },
+  { name: "Pre Security", provider: "TRYHACKME", icon: "/presecurity.png", href: "#" },
+  { name: "Cyber Security 101", provider: "TRYHACKME", icon: "/cybersec101.webp", href: "#" },
 ];
 
 function GithubIcon() {
@@ -65,8 +65,11 @@ export default function Home() {
           <a href="#writeups" className="transition-colors hover:text-foreground">
             Recent Write Ups
           </a>
-          <a href="#certs" className="transition-colors hover:text-foreground">
-            Certificates and Certifications
+          <a href="#certificates" className="transition-colors hover:text-foreground">
+            Certificates
+          </a>
+          <a href="#certifications" className="transition-colors hover:text-foreground">
+            Certifications
           </a>
         </nav>
       </header>
@@ -147,52 +150,66 @@ export default function Home() {
           </ul>
         </section>
 
-        {/* Certificates and Certifications */}
-        <section id="certs">
-          <h2 className="text-2xl font-bold">Certificates and Certifications</h2>
+        {/* Certificates */}
+        <section id="certificates">
+          <h2 className="text-2xl font-bold">Certificates</h2>
           <div className="mt-2 h-1 w-24 rounded-full bg-gradient-to-r from-teal to-violet" />
-          <div className="relative mt-8 grid gap-10 sm:grid-cols-2">
-            <div className="flex flex-col gap-3">
-              {CERTIFICATIONS.map((cert) => (
-                <div
-                  key={cert.name}
-                  className="flex items-center justify-between rounded-lg border border-card-border bg-card px-4 py-3"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-violet" />
-                    <span className="font-semibold">{cert.name}</span>
-                    <span className="text-sm text-muted">{cert.provider}</span>
-                  </div>
-                  <span className="font-mono text-xs font-semibold tracking-wide text-violet">
-                    {cert.status}
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            {CERTIFICATES.map((cert) => (
+              <div
+                key={cert.name}
+                className="flex items-center justify-between rounded-lg border border-card-border bg-card px-4 py-3"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-card">
+                    <Image
+                      src={cert.icon}
+                      alt={cert.name}
+                      width={32}
+                      height={32}
+                      className="h-full w-full object-cover"
+                    />
                   </span>
-                </div>
-              ))}
-            </div>
-            <div className="flex flex-col gap-3 sm:border-l sm:border-card-border sm:pl-10">
-              {CERTIFICATES.map((cert) => (
-                <div
-                  key={cert.name}
-                  className="flex items-center justify-between rounded-lg border border-card-border bg-card px-4 py-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-card">
-                      <Image
-                        src={cert.icon}
-                        alt={cert.name}
-                        width={32}
-                        height={32}
-                        className="h-full w-full object-cover"
-                      />
-                    </span>
+                  <div className="flex flex-col">
                     <span className="font-semibold">{cert.name}</span>
+                    <a
+                      href={cert.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-teal hover:underline"
+                    >
+                      View Certificate
+                    </a>
                   </div>
-                  <span className="font-mono text-xs font-semibold tracking-wide text-muted">
-                    {cert.provider}
-                  </span>
                 </div>
-              ))}
-            </div>
+                <span className="font-mono text-xs font-semibold tracking-wide text-muted">
+                  {cert.provider}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Certifications */}
+        <section id="certifications">
+          <h2 className="text-2xl font-bold">Certifications</h2>
+          <div className="mt-2 h-1 w-24 rounded-full bg-gradient-to-r from-teal to-violet" />
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            {CERTIFICATIONS.map((cert) => (
+              <div
+                key={cert.name}
+                className="flex items-center justify-between rounded-lg border border-card-border bg-card px-4 py-3"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-violet" />
+                  <span className="font-semibold">{cert.name}</span>
+                  <span className="text-sm text-muted">{cert.provider}</span>
+                </div>
+                <span className="font-mono text-xs font-semibold tracking-wide text-violet">
+                  {cert.status}
+                </span>
+              </div>
+            ))}
           </div>
         </section>
       </main>
