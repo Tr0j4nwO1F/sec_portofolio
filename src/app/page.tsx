@@ -27,8 +27,8 @@ const CERTIFICATIONS = [
 ];
 
 const CERTIFICATES = [
-  { name: "Pre Security", provider: "TRYHACKME" },
-  { name: "Cyber Security 101", provider: "TRYHACKME" },
+  { name: "Pre Security", provider: "TRYHACKME", icon: "/presecurity.png" },
+  { name: "Cyber Security 101", provider: "TRYHACKME", icon: "/cybersec101.webp" },
 ];
 
 function GithubIcon() {
@@ -175,8 +175,16 @@ export default function Home() {
                   key={cert.name}
                   className="flex items-center justify-between rounded-lg border border-card-border bg-card px-4 py-3"
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-violet" />
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-card">
+                      <Image
+                        src={cert.icon}
+                        alt={cert.name}
+                        width={32}
+                        height={32}
+                        className="h-full w-full object-cover"
+                      />
+                    </span>
                     <span className="font-semibold">{cert.name}</span>
                   </div>
                   <span className="font-mono text-xs font-semibold tracking-wide text-muted">
