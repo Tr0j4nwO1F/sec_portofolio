@@ -7,21 +7,21 @@ const WRITEUPS = [
     title: "Privilege Escalation: a sudo Chroot Flaw (CVE-2025-32463)",
     description:
       "A step-by-step walkthrough of a sudo chroot path-resolution flaw used to escalate from a low-priv shell to root.",
-    href: "https://github.com/Tr0j4nwO1F/WriteUps/blob/main/AoC/escalation.html",
+    href: "/writeups/escalation.html",
   },
   {
     tag: "DFIR",
     title: "File Investigation: reading a file without trusting its name",
     description:
       "Chaining xxd, strings, exiftool and binwalk to identify and carve a mystery file from its magic bytes.",
-    href: "https://github.com/Tr0j4nwO1F/WriteUps/blob/main/AoC/File-Investigation.html",
+    href: "/writeups/File-Investigation.html",
   },
   {
     tag: "LNX",
     title: "The Linux Cheat Sheet",
     description:
       "A living reference: networking, log triage, backups, containers, firewalls, hardening, and remote access — with runnable tutorials.",
-    href: "https://github.com/Tr0j4nwO1F/WriteUps/blob/main/Cheat_Sheets/linux-cheat-sheet.html",
+    href: "/writeups/linux-cheat-sheet.html",
   },
 ];
 
@@ -132,8 +132,8 @@ export default function Home() {
             </p>
             <p className="mt-5 text-lg leading-relaxed text-muted">
               Welcome to my corner of the web — write-ups, labs and notes on
-              offensive and defensive security, in hopes of{" "}
-              <span className="text-link">#SafeguardingDigitalLandscapes</span>
+              offensive and defensive security.{" "}
+              <span className="text-link">Let&apos;s keep the internet safe</span>
             </p>
           </Reveal>
         </section>
