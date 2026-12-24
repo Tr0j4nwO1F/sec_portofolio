@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --background: #020207;
-  --foreground: #f5f6fa;
-  --card: rgba(10, 10, 18, 0.82);
-  --card-border: #23232f;
-  --muted: #a3a6b4;
-  --muted-2: #6d7080;
-  --accent: #3b82f6;
-  --accent-strong: #2f4dff;
-  --link: #4d8dff;
+  --background: #060d16;
+  --foreground: #eef6fb;
+  --card: rgba(8, 17, 28, 0.78);
+  --card-border: #1b2b3d;
+  --muted: #9fb2c4;
+  --muted-2: #62768a;
+  --accent: #2ec4c9;
+  --accent-strong: #4a90e0;
+  --link: #3fd6d0;
+  --violet: #7b80e8;
+  --pink: #e47cf0;
 }
 
 @theme inline {
@@ -22,6 +24,8 @@
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-link: var(--link);
+  --color-violet: var(--violet);
+  --color-pink: var(--pink);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
 }
@@ -36,38 +40,23 @@ section[id] {
   scroll-margin-top: 7rem;
 }
 
-/* ---------- Animated background ---------- */
+/* ---------- Animated background (WebGL smoke, see smoke-background.tsx) ---------- */
 .site-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--background) url("/home_background.png") center top / cover
-    no-repeat;
-}
-
-.site-bg::after {
-  content: "";
-  position: absolute;
-  inset: -10%;
-  background: url("/home_background.png") center top / cover no-repeat;
-  opacity: 0.55;
-  mix-blend-mode: screen;
-  animation: bg-drift 22s ease-in-out infinite alternate;
-}
-
-@keyframes bg-drift {
-  from {
-    transform: translate3d(-2%, 0, 0) scale(1.05);
-  }
-  to {
-    transform: translate3d(3%, 2%, 0) scale(1.18);
-  }
+  background: radial-gradient(
+      ellipse at 30% 0%,
+      rgba(74, 144, 224, 0.35),
+      transparent 60%
+    ),
+    var(--background);
 }
 
 /* ---------- Glass navbar ---------- */
 .nav-glass {
-  background: rgba(24, 26, 38, 0.55);
+  background: rgba(14, 26, 40, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -89,7 +78,7 @@ section[id] {
   bottom: -4px;
   height: 2px;
   width: 100%;
-  background: var(--link);
+  background: linear-gradient(90deg, var(--link), var(--violet), var(--pink));
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.25s ease;
@@ -116,8 +105,10 @@ section[id] {
 
 .card:hover {
   transform: translateY(-3px);
-  border-color: rgba(77, 141, 255, 0.55);
-  box-shadow: 0 12px 36px rgba(47, 77, 255, 0.18);
+  border-color: rgba(63, 214, 208, 0.55);
+  box-shadow:
+    0 12px 36px rgba(46, 196, 201, 0.14),
+    0 0 40px rgba(228, 124, 240, 0.1);
 }
 
 .btn {
@@ -128,7 +119,7 @@ section[id] {
   text-align: center;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #fff;
+  color: #06101a;
   transition:
     filter 0.2s ease,
     transform 0.2s ease;
@@ -145,7 +136,7 @@ section[id] {
   display: inline-block;
   font-weight: 700;
   letter-spacing: 0.01em;
-  color: #2f5bff;
+  color: #3fd6d0;
 }
 
 .glitch::before,
@@ -158,15 +149,15 @@ section[id] {
 
 .glitch::before {
   left: 2px;
-  color: #6f8dff;
-  text-shadow: -2px 0 #ff2d6f;
+  color: #7b80e8;
+  text-shadow: -2px 0 #e47cf0;
   animation: glitch-a 2.8s infinite linear alternate-reverse;
 }
 
 .glitch::after {
   left: -2px;
-  color: #2f5bff;
-  text-shadow: 2px 0 #00e5ff;
+  color: #3fd6d0;
+  text-shadow: 2px 0 #4a90e0;
   animation: glitch-b 3.2s infinite linear alternate-reverse;
 }
 
@@ -205,8 +196,8 @@ section[id] {
 }
 
 @keyframes pulse-dot {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(77, 141, 255, 0.6); }
-  50% { opacity: 0.6; box-shadow: 0 0 0 6px rgba(77, 141, 255, 0); }
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(63, 214, 208, 0.6); }
+  50% { opacity: 0.6; box-shadow: 0 0 0 6px rgba(63, 214, 208, 0); }
 }
 
 .pulse-dot {

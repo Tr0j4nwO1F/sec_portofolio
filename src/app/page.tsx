@@ -90,7 +90,7 @@ export default function Home() {
               alt="Tr0j4nW01F"
               width={44}
               height={44}
-              className="rounded-full ring-1 ring-white/20"
+              className="rounded-full ring-1 ring-link/40"
             />
             <span className="hidden text-xs font-medium tracking-wide text-muted md:block">
               SEC1 | CJCA | Full-Stack Developer
@@ -110,7 +110,7 @@ export default function Home() {
         {/* Hero */}
         <section className="flex flex-col items-center gap-10 md:flex-row md:justify-center md:gap-14">
           <Reveal>
-            <div className="avatar-float rounded-full p-1.5 shadow-[0_0_60px_rgba(47,77,255,0.35)] ring-2 ring-white/10">
+            <div className="avatar-float rounded-full p-1.5 shadow-[0_0_60px_rgba(46,196,201,0.35),0_0_90px_rgba(228,124,240,0.2)] ring-2 ring-link/30">
               <Image
                 src="/profile.jpeg"
                 alt="Tr0j4nW01F avatar"
@@ -151,7 +151,7 @@ export default function Home() {
               <p className="text-sm text-foreground/90">
                 Check out my open-source projects, write-ups and labs on GitHub.
               </p>
-              <span className="btn mt-auto bg-[#3a3a3a]">Follow</span>
+              <span className="btn mt-auto bg-gradient-to-r from-[#2ec4c9] to-[#4a90e0]">Follow</span>
             </a>
           </Reveal>
           <Divider />
@@ -166,7 +166,7 @@ export default function Home() {
               <p className="text-sm text-foreground/90">
                 Updates, findings and notes on cybersecurity over on X.
               </p>
-              <span className="btn mt-auto bg-[#1d9bf0]">Follow</span>
+              <span className="btn mt-auto bg-gradient-to-r from-[#7b80e8] to-[#e47cf0]">Follow</span>
             </a>
           </Reveal>
         </section>
