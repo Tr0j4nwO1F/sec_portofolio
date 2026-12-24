@@ -145,6 +145,7 @@ export default function Home() {
               href="https://github.com/Tr0j4nwO1F"
               target="_blank"
               rel="noopener noreferrer"
+              data-glow="0"
               className="card flex h-full flex-col items-center gap-4 px-6 py-6 text-center"
             >
               <GithubIcon />
@@ -160,6 +161,7 @@ export default function Home() {
               href="https://twitter.com/Tr0j4nwO1F"
               target="_blank"
               rel="noopener noreferrer"
+              data-glow="1"
               className="card flex h-full flex-col items-center gap-4 px-6 py-6 text-center"
             >
               <XIcon />
@@ -183,6 +185,7 @@ export default function Home() {
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-glow={(i + 2) % 5}
                   className="card flex h-full items-start gap-4 p-5"
                 >
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-card-border bg-black/60 font-mono text-xs font-bold text-link">
@@ -209,7 +212,7 @@ export default function Home() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {CERTIFICATES.map((cert, i) => (
               <Reveal key={cert.name} delay={i * 100} className="h-full">
-                <div className="card flex h-full items-center gap-4 p-5">
+                <div data-glow={i % 5} className="card flex h-full items-center gap-4 p-5">
                   <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-black/40">
                     <Image
                       src={cert.icon}
@@ -245,7 +248,7 @@ export default function Home() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {CERTIFICATIONS.map((cert, i) => (
               <Reveal key={cert.name} delay={i * 100} className="h-full">
-                <div className="card flex h-full items-center justify-between gap-4 p-5">
+                <div data-glow={(i + 2) % 5} className="card flex h-full items-center justify-between gap-4 p-5">
                   <div className="flex flex-col">
                     <h3 className="text-lg font-bold">{cert.name}</h3>
                     <span className="text-sm text-muted">{cert.provider}</span>
