@@ -126,8 +126,8 @@ export default function Home() {
               Tr0j4nW01F
             </h1>
             <p className="mt-2 text-lg">
-              <span className="glitch" data-text="Hack The World">
-                Hack The World
+              <span className="glitch" data-text="Always be curious ...">
+                Always be curious ...
               </span>
             </p>
             <p className="mt-5 text-lg leading-relaxed text-muted">
