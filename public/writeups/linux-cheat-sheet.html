@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux cheat sheet</title>
+<style>
+:root { --bg:#fff; --text:#1b2430; --muted:#566174; --accent:#0b6e75; --line:#dde3ea; --code:#eef3f6; }
+@media (prefers-color-scheme: dark) { :root { --bg:#151b23; --text:#e6ebf2; --muted:#a7b2c2; --accent:#6fd0d6; --line:#2c3643; --code:#202a35; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width:1180px; margin:auto; padding:32px 20px 48px; }
+h1 { margin:0; font-size:2rem; }
+header p, dd { color:var(--muted); }
+header p { margin:4px 0 16px; }
+nav { display:flex; flex-wrap:wrap; gap:4px 16px; }
+a { color:var(--accent); }
+h2 { margin:32px 0 4px; font-size:1.15rem; color:var(--accent); border-bottom:2px solid var(--accent); padding-bottom:4px; }
+dl { margin:0; }
+dl div { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:4px 20px; padding:8px 0; border-bottom:1px solid var(--line); break-inside:avoid; }
+dt, dd { margin:0; }
+code { font-family:"Cascadia Mono", Consolas, monospace; font-size:.88em; background:var(--code); border-radius:4px; padding:2px 5px; overflow-wrap:anywhere; }
+dt code { display:block; width:fit-content; max-width:100%; white-space:pre-wrap; }
+dt code + code { margin-top:4px; }
+pre { margin:8px 0; padding:10px 14px; background:var(--code); border-radius:6px; overflow-x:auto; font-size:.88em; }
+pre code { background:none; padding:0; overflow-wrap:normal; }
+h3 { margin:20px 0 2px; font-size:1rem; }
+ol { padding-left:22px; } ol li { margin:6px 0; }
+table { width:100%; border-collapse:collapse; margin:8px 0; font-size:.93em; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--muted); }
+pre.term { background:#0c1016; color:#d3d7cf; border:1px solid #2a3340; line-height:1.55; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+pre.term code { color:inherit; }
+.term .ps { color:#8ae234; user-select:none; -webkit-user-select:none; } .term .ps b { color:#fff; }
+.term .c { color:#8ae234; font-weight:bold; } .term .sudo { color:#fce94f; font-weight:bold; }
+.term .o { color:#34e2e2; } .term .str { color:#fce94f; } .term .v { color:#ad7fa8; }
+.term .op { color:#ef2929; } .term .kw { color:#ad7fa8; font-weight:bold; }
+.term .p { color:#729fcf; } .term .cm { color:#7f8a96; font-style:italic; }
+.term .ph { color:#fcaf3e; }
+.term .sec { color:#34e2e2; font-weight:bold; } .term .key { color:#729fcf; }
+@media (max-width:620px) { dl div { grid-template-columns:1fr; } }
+@media print {
+  :root { --bg:#fff; --text:#000; --muted:#333; --accent:#075e64; --line:#ccc; --code:#f1f3f5; }
+  body { font-size:11px; }
+  main { padding:0; max-width:none; }
+  nav { display:none; }
+  pre { white-space:pre-wrap; }
+  h2 { margin-top:16px; break-after:avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Linux cheat sheet</h1>
+  <p>Words in &lt;angle brackets&gt; are placeholders. Replace them with your own values.</p>
+  <nav>
+    <a href="#files">Files</a>
+    <a href="#find">find</a>
+    <a href="#text">Text</a>
+    <a href="#regex">Regex and scraping</a>
+    <a href="#users">Users and system</a>
+    <a href="#logs">Logs</a>
+    <a href="#bruteforce">SSH brute force</a>
+    <a href="#packages">Packages</a>
+    <a href="#containers">Containers (Docker and LXC)</a>
+    <a href="#services">Services and cron</a>
+    <a href="#netconfig">Network configuration</a>
+    <a href="#iptables">Firewall: iptables</a>
+    <a href="#network">Network and processes</a>
+    <a href="#netservices">SSH, NFS and VPN</a>
+    <a href="#seccheck">Security hardening checklist</a>
+    <a href="#hardening">Access control and hardening</a>
+    <a href="#remotedesktop">Remote desktop: X11 and VNC</a>
+    <a href="#webservers">Web servers and transfers</a>
+    <a href="#disks">File systems and disks</a>
+    <a href="#backup">Backups (rsync)</a>
+    <a href="#decode">Decoding</a>
+    <a href="#remote">SSH and Netcat</a>
+    <a href="#crypto">Decryption</a>
+    <a href="#solaris">Solaris vs Linux</a>
+    <a href="#tutorial">Tutorial 1: SSH and cron</a>
+    <a href="#tutorial2">Tutorial 2: systemd timer</a>
+    <a href="#tutorial3">Tutorial 3: LXC containers</a>
+    <a href="#tutorial4">Tutorial 4: SELinux, AppArmor, TCP Wrappers</a>
+    <a href="#tutorial5">Tutorial 5: a VNC desktop over SSH</a>
+    <a href="#tutorial6">Tutorial 6: a real case, remote GUI access</a>
+    <a href="#tutorial7">Tutorial 7: iptables lab (10 tasks)</a>
+  </nav>
+</header>
+
+<h2 id="files">Files and searching</h2>
+<dl>
+<div><dt><code>cat &lt;file&gt;</code></dt><dd>Print a file.</dd></div>
+<div><dt><code>less &lt;file&gt;</code></dt><dd>Read a file page by page. <code>/word</code> searches, <code>n</code> goes to the next match, <code>q</code> quits.</dd></div>
+<div><dt><code>ls -ali</code></dt><dd>List all files, hidden ones too, with permissions and inode numbers.</dd></div>
+<div><dt><code>ls -i &lt;file&gt;</code></dt><dd>Show a file's inode (its ID number on disk).</dd></div>
+<div><dt><code>stat &lt;file&gt;</code></dt><dd>Show a file's size, timestamps, inode and other details.</dd></div>
+<div><dt><code>find / -name "flag.txt" 2&gt;/dev/null</code></dt><dd>Search the whole system for a file by name.</dd></div>
+<div><dt><code>locate &lt;name&gt;</code><code>locate -i &lt;name&gt;</code></dt><dd>Instantly list every path containing the name, using a prebuilt index. <code>-i</code> ignores upper and lower case. Much faster than <code>find</code>, but it only knows files that existed at the last index update.</dd></div>
+<div><dt><code>locate -c &lt;name&gt;</code><code>locate -n 10 &lt;name&gt;</code></dt><dd><code>-c</code> prints only the number of matches. <code>-n 10</code> stops after the first 10.</dd></div>
+<div><dt><code>locate -e &lt;name&gt;</code></dt><dd>List only matches that still exist on disk, hiding deleted files the index remembers.</dd></div>
+<div><dt><code>sudo updatedb</code></dt><dd>Rebuild the <code>locate</code> index so new or downloaded files show up.</dd></div>
+<div><dt><code>find / -type f -name "*.conf" -size +25k -size -28k -newermt 2020-03-03 2&gt;/dev/null</code></dt><dd>Find <code>.conf</code> files over 25 KB and under 28 KB, modified after 3 March 2020.</dd></div>
+<div><dt><code>&lt;command&gt; | &lt;command&gt;</code></dt><dd>Pipe: send one command's output into the next.</dd></div>
+<div><dt><code>&lt;command&gt; &gt; out.txt</code><code>&lt;command&gt; &gt;&gt; out.txt</code></dt><dd>Save output to a file. <code>&gt;</code> overwrites, <code>&gt;&gt;</code> appends.</dd></div>
+<div><dt><code>&lt;command&gt; 2&gt;/dev/null</code></dt><dd>Hide error messages, such as "Permission denied".</dd></div>
+<div><dt><code>cat -- "--my file--"</code><code>cat ./-file01</code></dt><dd>Read files whose names start with a dash. Quote names with spaces.</dd></div>
+<div><dt><code>for f in ./-file{01..10}; do echo "${f#./}: $(cat "$f")"; done</code></dt><dd>Print ten files, each labelled with its name.</dd></div>
+<div><dt><code>file &lt;file&gt;</code><code>file ./*</code></dt><dd>Identify file types from their contents, not their names.</dd></div>
+<div><dt><code>find . -type f -size 1033c ! -executable</code></dt><dd>Find files of exactly 1033 bytes that are not executable. <code>.</code> means the current folder.</dd></div>
+<div><dt><code>find / -type f -user bandit7 -group bandit6 -size 33c 2&gt;/dev/null</code></dt><dd>Find files by owner, group and size.</dd></div>
+<div><dt><code>find . -type f -size 1033c -exec file {} \;</code></dt><dd>Run a command (<code>file</code>) on every match.</dd></div>
+<div><dt><code>cp ~/data.txt .</code><code>mv data data.gz</code></dt><dd>Copy a file here. Move or rename a file.</dd></div>
+<div><dt><code>mkdir my-work</code><code>mktemp -d</code></dt><dd>Make a folder, or a temporary one with a unique name.</dd></div>
+<div><dt><code>&lt;command&gt; &gt; /dev/null 2&gt;&amp;1</code></dt><dd>Hide both output and errors. Streams are numbered: 0 input, 1 output, 2 errors.</dd></div>
+<div><dt><code>echo "hello" \
+world</code></dt><dd>A <code>\</code> at the end of a line continues the command on the next.</dd></div>
+</dl>
+
+<h2 id="find">find: filters and actions</h2>
+<dl>
+<div><dt><code>find /var/log -name "syslog"</code></dt><dd><code>-name</code>: exact file name, case-sensitive.</dd></div>
+<div><dt><code>find . -iname "*.jpg"</code></dt><dd><code>-iname</code>: file name, ignoring case.</dd></div>
+<div><dt><code>find /etc -type d</code></dt><dd><code>-type</code>: <code>f</code> file, <code>d</code> folder, <code>l</code> symlink.</dd></div>
+<div><dt><code>find / -size +100M</code></dt><dd><code>-size</code>: <code>+</code> larger, <code>-</code> smaller. Units: <code>c</code> (bytes), <code>k</code>, <code>M</code>, <code>G</code>.</dd></div>
+<div><dt><code>find ~/Downloads -mtime -7</code></dt><dd><code>-mtime</code>: changed in the last 7 days (<code>+30</code>: over 30 days ago).</dd></div>
+<div><dt><code>find / -perm -4000 2&gt;/dev/null</code></dt><dd><code>-perm</code>: match permissions. This finds SUID files.</dd></div>
+<div><dt><code>find /home -user root</code></dt><dd><code>-user</code>: files owned by a user.</dd></div>
+<div><dt><code>find . -type f -empty</code></dt><dd><code>-empty</code>: empty files or folders.</dd></div>
+<div><dt><code>find . -maxdepth 2 -name "*.conf"</code></dt><dd><code>-maxdepth</code>: limit how many folder levels to search.</dd></div>
+<div><dt><code>find . -type f -name "*.sh" -exec chmod +x {} \;</code></dt><dd>Run a command once per match. <code>{}</code> is replaced by the file path.</dd></div>
+<div><dt><code>find /var/www -type f -exec chmod 644 {} +</code></dt><dd><code>+</code> passes many files to one command, which is faster.</dd></div>
+<div><dt><code>find /etc -type f -exec grep -l "PermitRootLogin" {} +</code></dt><dd>List files that contain some text.</dd></div>
+<div><dt><code>find /tmp -type f -name "*.tmp" -delete</code></dt><dd>Delete matches. <strong>Run it without <code>-delete</code> first</strong> to check the list.</dd></div>
+</dl>
+
+<h2 id="text">Filtering and editing text</h2>
+<dl>
+<div><dt><code>grep "text" &lt;file&gt;</code></dt><dd>Show lines containing the text. Add <code>-i</code> to ignore case.</dd></div>
+<div><dt><code>grep -B 5 -A 5 "text" &lt;file&gt;</code></dt><dd>Also show 5 lines before and after each match.</dd></div>
+<div><dt><code>grep -v "text" &lt;file&gt;</code></dt><dd>Show lines that do <em>not</em> contain the text.</dd></div>
+<div><dt><code>grep -Ev "word1|word2" &lt;file&gt;</code></dt><dd>Exclude lines containing either word.</dd></div>
+<div><dt><code>cut -d":" -f1 &lt;file&gt;</code></dt><dd>Split each line on <code>:</code> and keep column 1.</dd></div>
+<div><dt><code>cut -d":" -f1,3,7 --output-delimiter="," &lt;file&gt;</code></dt><dd>Keep columns 1, 3 and 7, separated by commas.</dd></div>
+<div><dt><code>awk -F: '/name/ {print $1","$3}' &lt;file&gt;</code></dt><dd>For lines containing "name", print columns 1 and 3.</dd></div>
+<div><dt><code>awk -F: '$1 == "name" {print $3}' &lt;file&gt;</code></dt><dd>Print column 3 only where column 1 is exactly "name".</dd></div>
+<div><dt><code>sed 's/old/new/g' &lt;file&gt;</code></dt><dd>Replace every "old" with "new" in the output. The file is unchanged.</dd></div>
+<div><dt><code>sed -i 's/old/new/g' &lt;file&gt;</code></dt><dd>Same, but saves the changes into the file.</dd></div>
+<div><dt><code>python3 check.py | sed -n 's/^\[VALID\] //p'</code></dt><dd>Keep only lines starting with <code>[VALID]</code> and remove that label.</dd></div>
+<div><dt><code>sort &lt;file&gt;</code></dt><dd>Sort lines. <code>-n</code> sorts by number, <code>-r</code> reverses.</dd></div>
+<div><dt><code>sort &lt;file&gt; | uniq -c</code></dt><dd>Count how often each line appears. <code>uniq</code> only merges <em>neighbouring</em> duplicates, so always <code>sort</code> first.</dd></div>
+<div><dt><code>sort -u &lt;file&gt;</code></dt><dd>Sort and remove duplicates in one step.</dd></div>
+<div><dt><code>sort &lt;file&gt; | uniq -c | sort -nr</code></dt><dd>Count each line, then rank them from most to least frequent.</dd></div>
+<div><dt><code>&lt;command&gt; | wc -l</code></dt><dd>Count lines of output.</dd></div>
+<div><dt><code>column -t -s : &lt;file&gt;</code></dt><dd>Display <code>:</code>-separated data as an aligned table.</dd></div>
+<div><dt><code>grep "millionth" data.txt | awk '{print $2}'</code></dt><dd>Find a line and print its second word.</dd></div>
+<div><dt><code>sort &lt;file&gt; | uniq -u</code></dt><dd>Show only lines that appear once.</dd></div>
+<div><dt><code>strings &lt;file&gt; | grep "==="</code></dt><dd>Pull readable text out of a binary file, then search it.</dd></div>
+</dl>
+
+<h2 id="regex">Regex and web scraping</h2>
+<dl>
+<div><dt><code>curl -s &lt;url&gt; | grep -Po '(href|src)=["\x27]\K[^"\x27]*' | sort -u</code></dt><dd>List the unique links and files in a page. <code>curl -s</code> is silent, <code>grep -P</code> uses Perl regex, <code>-o</code> prints only the match, <code>\K</code> drops everything matched before it.</dd></div>
+<div><dt><code>curl -s &lt;url&gt; | tr " " "\n" | grep -E 'href=|src=' | cut -d'"' -f2 | sort -u</code></dt><dd>The same without Perl regex: split into one word per line, keep the link attributes, cut out what is between the quotes.</dd></div>
+<div><dt><code>[abc]</code> <code>[^"\x27]</code></dt><dd>A set matches one of the listed characters. <code>^</code> inside <code>[ ]</code> negates it: any character that is <em>not</em> a double or single quote. <code>\x27</code> is the single quote.</dd></div>
+<div><dt><code>a*</code> <code>.*</code> <code>[^"]*</code></dt><dd><code>*</code> repeats the token just before it, zero or more times. <code>/*</code> only matches slashes, while <code>.*</code> or <code>[^"]*</code> matches text.</dd></div>
+<div><dt><code>grep '^Port' /etc/ssh/sshd_config</code></dt><dd><code>^</code> anchors to the start of a line, so commented lines (<code>#Port</code>) are skipped.</dd></div>
+<div><dt><code>grep 'no$' /etc/ssh/sshd_config</code></dt><dd><code>$</code> anchors to the end of a line.</dd></div>
+<div><dt><code>grep -P '\bno\b' /etc/ssh/sshd_config</code></dt><dd><code>\b</code> marks a word boundary, so <code>no</code> matches but <code>none</code> or <code>know</code> do not.</dd></div>
+</dl>
+
+<h2 id="users">Users and system</h2>
+<dl>
+<div><dt><code>cat /etc/passwd</code></dt><dd>List accounts with user ID, group ID, home folder and shell.</dd></div>
+<div><dt><code>grep '^audio:' /etc/group</code><code>getent group audio</code></dt><dd>Show a group and its listed members.</dd></div>
+<div><dt><code>sudo cat /home/&lt;user&gt;/.bash_history</code><code>sudo cat /root/.bash_history</code></dt><dd>See commands a user or root typed earlier. Use <code>grep</code> to search them.</dd></div>
+<div><dt><code>echo $MAIL</code><code>env | grep MAIL</code></dt><dd>Show your mailbox path, from the <code>MAIL</code> environment variable.</dd></div>
+<div><dt><code>last</code><code>last &lt;user&gt;</code></dt><dd>Show login history: who, when and for how long.</dd></div>
+<div><dt><code>last -f /var/log/wtmp</code></dt><dd>Read login records from a specific file.</dd></div>
+<div><dt><code>hostname</code><code>cat /etc/hostname</code></dt><dd>Show the machine's name (current, not past ones).</dd></div>
+<div><dt><code>sudo useradd -m &lt;user&gt;</code></dt><dd>Create an account. <code>-m</code> also creates its home folder, <code>/home/&lt;user&gt;</code>.</dd></div>
+<div><dt><code>sudo usermod --lock &lt;user&gt;</code><code>sudo usermod --unlock &lt;user&gt;</code></dt><dd>Lock or unlock an account. Locking puts a <code>!</code> in front of the password hash in <code>/etc/shadow</code>, so the password stops working.</dd></div>
+<div><dt><code>su --command 'whoami' &lt;user&gt;</code></dt><dd>Run one command as another user without opening a shell.</dd></div>
+</dl>
+
+<h2 id="logs">Logs</h2>
+<dl>
+<div><dt><code>ls -lah /var/log/</code></dt><dd>List the log files with readable sizes.</dd></div>
+<div><dt><code>sudo journalctl</code></dt><dd>Read the systemd journal. Pipe into <code>grep</code> to search it.</dd></div>
+<div><dt><code>sudo grep -i "text" /var/log/syslog</code></dt><dd>Search the current system log.</dd></div>
+<div><dt><code>sudo zgrep -i "text" /var/log/syslog*</code></dt><dd>Search current and old logs, including compressed <code>.gz</code> ones. Add <code>-h</code> to hide file names.</dd></div>
+<div><dt><code>zcat /var/log/syslog.2.gz</code></dt><dd>Print a compressed log.</dd></div>
+<div><dt><code>cat /etc/logrotate.conf</code><code>ls /etc/logrotate.d/</code></dt><dd>See how old logs are rotated and kept.</dd></div>
+</dl>
+
+<h2 id="bruteforce">Investigating SSH brute force</h2>
+<p>Three questions: <strong>who was targeted</strong> (usernames), <strong>where did it come from</strong> (source IPs), and <strong>how many attempts</strong> (counts). The log is <code>/var/log/auth.log</code> on Debian and Ubuntu; on systems without it, use <code>journalctl -u ssh</code>.</p>
+<dl>
+<div><dt><code>sudo grep "Failed password" /var/log/auth.log</code></dt><dd>Show every failed SSH login.</dd></div>
+<div><dt><code>sudo grep "Failed password" /var/log/auth.log | awk '{print $9}'</code></dt><dd>Print the username column. It breaks on <code>invalid user</code> lines, where column 9 is the word "invalid".</dd></div>
+<div><dt><code>sudo grep "Failed password" /var/log/auth.log | awk '{for(i=1;i&lt;=NF;i++) if($i=="for") print ($(i+1)=="invalid" ? $(i+3) : $(i+1))}' | sort -u</code></dt><dd>List every targeted username, valid or not. <code>NF</code> is the number of fields in the line, <code>$i</code> is field <code>i</code>, <code>$(i+1)</code> is the next one. For <code>for invalid user admin</code>, the name is three fields after <code>for</code>.</dd></div>
+<div><dt><code>... | sort | uniq -c | sort -nr</code></dt><dd>Add this to the command above to count attempts per username, highest first, like <code>25 root</code>.</dd></div>
+<div><dt><code>sudo grep "Failed password" /var/log/auth.log | awk '{for(i=1;i&lt;=NF;i++) if($i=="from") print $(i+1)}' | sort | uniq -c | sort -nr</code></dt><dd>Count failed attempts per source IP address.</dd></div>
+<div><dt><code>sudo grep "Accepted" /var/log/auth.log</code></dt><dd>Check whether any attempt succeeded. A success from an IP that also failed many times is the worrying one.</dd></div>
+</dl>
+
+<h2 id="packages">Packages</h2>
+<dl>
+<div><dt><code>apt list --installed</code><code>dpkg -l</code></dt><dd>List installed packages (Debian, Ubuntu).</dd></div>
+<div><dt><code>dpkg -l | grep &lt;name&gt;</code></dt><dd>Check whether a package is installed.</dd></div>
+<div><dt><code>dpkg -l | grep '^ii' | wc -l</code></dt><dd>Count installed packages.</dd></div>
+<div><dt><code>rpm -qa</code><code>dnf list installed</code></dt><dd>List installed packages (Red Hat, CentOS, Fedora).</dd></div>
+<div><dt><code>pacman -Q</code></dt><dd>List installed packages (Arch).</dd></div>
+<div><dt><code>cat /var/log/apt/history.log</code></dt><dd>APT history: what was installed, often with the command and user.</dd></div>
+<div><dt><code>sudo zgrep -h -i -B 5 -A 5 "name" /var/log/apt/history.log*</code></dt><dd>Find a package in all APT history, with context.</dd></div>
+<div><dt><code>sudo grep " install " /var/log/dpkg.log</code></dt><dd>Show when packages were installed.</dd></div>
+<div><dt><code>apt-cache search &lt;word&gt;</code><code>apt-cache show &lt;package&gt;</code></dt><dd>Search and read package details from the local cache. Works offline and needs no <code>sudo</code>.</dd></div>
+<div><dt><code>sudo apt remove &lt;package&gt;</code><code>sudo apt purge &lt;package&gt;</code></dt><dd><code>apt</code> is the high-level tool and resolves dependencies. <code>remove</code> keeps the config files, <code>purge</code> deletes them too.</dd></div>
+<div><dt><code>sudo dpkg -i &lt;file&gt;.deb</code><code>sudo dpkg -r &lt;package&gt;</code></dt><dd><code>dpkg</code> is the low-level tool for local <code>.deb</code> files: <code>-i</code> installs, <code>-r</code> removes, <code>-l</code> lists. It does not fetch dependencies.</dd></div>
+</dl>
+
+<h2 id="containers">Containers: Docker and LXC</h2>
+<p>A <strong>container</strong> packages an application with everything it needs to run (libraries, configuration) into one isolated unit. Unlike a <strong>virtual machine</strong>, which emulates a whole separate operating system, containers share the host's Linux kernel — which is what makes them fast, light and quick to start.</p>
+<dl>
+<div><dt>Namespaces</dt><dd>The kernel feature that gives each container its own view of processes, network interfaces and the filesystem, so it cannot see the host's or another container's.</dd></div>
+<div><dt>cgroups</dt><dd>("Control groups") the kernel feature that limits how much CPU, memory and other resources a container can use.</dd></div>
+</dl>
+<div class="warn" style="background:var(--code);border-left:4px solid var(--accent);padding:8px 12px;margin:10px 0;"><strong>Security note:</strong> sharing a kernel means weaker isolation than a VM. A misconfigured container (for example one running as root with host devices or folders exposed) can let an attacker escape it and reach the host.</div>
+
+<h3>Docker vs LXC at a glance</h3>
+<table>
+<tr><th>Feature</th><th>Docker</th><th>LXC</th></tr>
+<tr><td>Focus</td><td>A single application or microservice</td><td>A full, lightweight Linux OS environment</td></tr>
+<tr><td>Portability</td><td>High: shared easily via an image, e.g. on Docker Hub</td><td>Low: tied to how the host itself is set up</td></tr>
+<tr><td>Image setup</td><td>Automated, from a Dockerfile</td><td>Manual: build the root filesystem and packages by hand</td></tr>
+<tr><td>State</td><td>Stateless by design: changes vanish unless saved to a Volume or rebuilt into the image</td><td>Persistent by default: changes made inside stay, like a regular machine</td></tr>
+<tr><td>Security</td><td>Stronger defaults (AppArmor/SELinux, read-only layers)</td><td>Needs manual hardening and cgroup limits</td></tr>
+</table>
+
+<h3>Docker: images and containers</h3>
+<p>Docker runs <strong>images</strong> — read-only templates — as live <strong>containers</strong>. Stopping or deleting a container throws away any change made inside it: to keep data, mount a <strong>volume</strong>; to keep an app change, edit the <code>Dockerfile</code> and rebuild the image.</p>
+<dl>
+<div><dt><code>docker build -t &lt;name&gt; .</code></dt><dd>Build an image from the <code>Dockerfile</code> in the current folder (<code>.</code>), tagging it <code>&lt;name&gt;</code>.</dd></div>
+<div><dt><code>docker run -d -p &lt;host_port&gt;:&lt;container_port&gt; &lt;image&gt;</code></dt><dd>Launch a container from an image. <code>-d</code> runs it in the background, <code>-p</code> maps a port on the host to one inside the container.</dd></div>
+<div><dt><code>docker run -v &lt;host_dir&gt;:&lt;container_dir&gt; &lt;image&gt;</code></dt><dd>Mount a host folder as a volume, so files written there survive the container being removed.</dd></div>
+<div><dt><code>docker ps</code><code>docker ps -a</code></dt><dd>List running containers. <code>-a</code> also shows stopped ones.</dd></div>
+<div><dt><code>docker start &lt;container&gt;</code><code>docker stop &lt;container&gt;</code><code>docker restart &lt;container&gt;</code></dt><dd>Start, stop or restart a container by name or ID.</dd></div>
+<div><dt><code>docker logs &lt;container&gt;</code></dt><dd>Show a container's console output. Add <code>-f</code> to follow it live.</dd></div>
+<div><dt><code>docker exec -it &lt;container&gt; bash</code></dt><dd>Open a shell inside a running container. <code>-it</code> keeps it interactive.</dd></div>
+<div><dt><code>docker rm &lt;container&gt;</code><code>docker rmi &lt;image&gt;</code></dt><dd>Delete a stopped container, or delete a local image (its containers must be removed first).</dd></div>
+</dl>
+
+<h3>LXC: system containers</h3>
+<p>LXC containers behave more like lightweight virtual machines: a full, persistent Linux environment rather than one app. They are built and tied to the host, with global settings in <code>lxc-config</code> and per-container settings in <code>/var/lib/lxc/&lt;name&gt;/config</code>.</p>
+<dl>
+<div><dt><code>sudo lxc-create -n &lt;name&gt; -t ubuntu</code></dt><dd>Create a container from the Ubuntu template (<code>-t</code>).</dd></div>
+<div><dt><code>sudo lxc-ls -f</code></dt><dd>List containers with their state, autostart setting and IP address.</dd></div>
+<div><dt><code>sudo lxc-start -n &lt;name&gt;</code><code>sudo lxc-stop -n &lt;name&gt;</code></dt><dd>Start or stop a container. Add <code>-r</code> to <code>lxc-stop</code> to reboot it instead.</dd></div>
+<div><dt><code>sudo lxc-info -n &lt;name&gt;</code><code>sudo lxc-info -n &lt;name&gt; -i</code></dt><dd>Show state, PID and resource stats. <code>-i</code> also shows the IP address.</dd></div>
+<div><dt><code>sudo lxc-attach -n &lt;name&gt;</code></dt><dd>Open a root shell directly inside a running container.</dd></div>
+<div><dt><code>sudo lxc-console -n &lt;name&gt;</code></dt><dd>Attach to the container's console instead (useful if networking is broken).</dd></div>
+<div><dt><code>sudo lxc-freeze -n &lt;name&gt;</code><code>sudo lxc-unfreeze -n &lt;name&gt;</code></dt><dd>Pause and resume every process inside the container.</dd></div>
+</dl>
+
+<h3>LXC resource limits</h3>
+<p>Modern hosts (Ubuntu 22.04/24.04) use <strong>cgroup v2</strong>; older kernels use <strong>cgroup v1</strong>. Check which one with <code>stat -fc %T /sys/fs/cgroup/</code> (<code>cgroup2fs</code> means v2). Edit <code>/var/lib/lxc/&lt;name&gt;/config</code> for permanent limits, then restart the container.</p>
+<pre><code># cgroup v2 (default on modern Ubuntu)
+lxc.cgroup2.cpu.weight = 50            # default is 100; 50 = half priority
+lxc.cgroup2.memory.max = 512M
+
+# cgroup v1 (older kernels)
+lxc.cgroup.cpu.shares = 512            # default is 1024; 512 = half
+lxc.cgroup.memory.limit_in_bytes = 512M
+
+# Share a host folder with the container (bind mount)
+lxc.mount.entry = /path/on/host path/in/container none bind,create=dir 0 0</code></pre>
+<div><dl>
+<div><dt><code>sudo lxc-cgroup -n &lt;name&gt; cpu.shares 512</code><code>sudo lxc-cgroup -n &lt;name&gt; memory.limit_in_bytes 512M</code></dt><dd>Apply a resource limit live, without editing the config file or restarting (cgroup v1 syntax shown).</dd></div>
+</dl></div>
+
+<h2 id="services">Services and scheduling (systemd and cron)</h2>
+<dl>
+<div><dt><code>systemctl list-units --type=service --all</code></dt><dd>List every service, running or not.</dd></div>
+<div><dt><code>systemctl status &lt;service&gt;</code><code>systemctl cat &lt;service&gt;</code></dt><dd>Show a service's state, or print its unit file.</dd></div>
+<div><dt><code>systemctl show -p Type &lt;service&gt;</code></dt><dd>Read one setting, such as <code>Type=dbus</code>.</dd></div>
+<div><dt><code>cat /usr/lib/systemd/system/&lt;name&gt;.service</code><code>cat /usr/lib/systemd/user/&lt;name&gt;.service</code></dt><dd>Read a packaged unit file: <code>system</code> for system services, <code>user</code> for per-user ones. Look at <code>[Service]</code> and its <code>Type=</code>. Find the path with <code>locate &lt;name&gt;.service</code>.</dd></div>
+<div><dt><code>/etc/systemd/system/&lt;name&gt;.service</code></dt><dd>Where your own unit files live. Three parts: <code>[Unit]</code> (description, order), <code>[Service]</code> (what to run), <code>[Install]</code> (when to start).</dd></div>
+<div><dt><code>sudo systemctl daemon-reload</code><code>sudo systemctl enable --now &lt;service&gt;</code></dt><dd>Reload after editing a unit file. <code>enable --now</code> starts it at boot and starts it right away.</dd></div>
+<div><dt><code>sudo systemctl start &lt;name&gt;.timer</code><code>sudo systemctl enable &lt;name&gt;.timer</code></dt><dd>Timers are systemd's alternative to cron. <code>start</code> activates one now, <code>enable</code> makes it start at every boot. Run <code>daemon-reload</code> first after creating or editing its <code>.timer</code> or <code>.service</code> file.</dd></div>
+<div><dt><code>systemctl list-timers --all</code></dt><dd>List every timer, when it last ran and when it runs next.</dd></div>
+<div><dt><code>30 2 * * 1 /path/script.sh</code></dt><dd>Cron schedule: minute, hour, day of month, month, day of week. This runs Mondays at 02:30. <code>*</code> means "every".</dd></div>
+<div><dt><code>crontab -e</code><code>crontab -l</code></dt><dd>Edit or list your own scheduled jobs.</dd></div>
+<div><dt><code>ls -la /etc/cron*</code></dt><dd>List all the system cron folders and files at once.</dd></div>
+<div><dt><code>cat /etc/crontab</code><code>ls /etc/cron.daily/</code></dt><dd>System-wide jobs. In <code>/etc/crontab</code> each line has an extra column for the user to run as. The <code>cron.hourly</code>, <code>.daily</code>, <code>.weekly</code> and <code>.monthly</code> folders hold scripts with no schedule syntax.</dd></div>
+</dl>
+
+<h2 id="netconfig">Network configuration and interfaces</h2>
+<p>A network interface (such as <code>eth0</code> or the loopback <code>lo</code>) can be changed temporarily from the command line, or persistently in a configuration file. Temporary changes apply at once but are lost at reboot.</p>
+<dl>
+<div><dt><code>ip addr</code><code>ifconfig</code></dt><dd>Show every interface's IP addresses, netmasks, MAC address and state. <code>ifconfig</code> is deprecated in favour of <code>ip</code>, but still common.</dd></div>
+<div><dt><code>sudo ip link set eth0 up</code><code>sudo ifconfig eth0 up</code></dt><dd>Activate an interface (or <code>down</code> to disable it).</dd></div>
+<div><dt><code>sudo ifconfig eth0 192.168.1.2 netmask 255.255.255.0</code></dt><dd>Set an interface's IP address and netmask. Lasts until reboot.</dd></div>
+<div><dt><code>sudo route add default gw 192.168.1.1 eth0</code></dt><dd>Set the default gateway (where traffic goes if no more specific route matches).</dd></div>
+<div><dt><code>ip route</code></dt><dd>The modern equivalent of <code>route</code>: show the routing table.</dd></div>
+<div><dt><code>cat /etc/resolv.conf</code></dt><dd><strong>DNS resolution:</strong> maps domain names to IPs via <code>nameserver</code> lines, e.g. <code>nameserver 8.8.8.8</code>. Often rewritten automatically by a network manager, so manual edits may not stick.</dd></div>
+<div><dt><code>/etc/network/interfaces</code></dt><dd><strong>Persistent settings</strong> on Debian-based systems: static IP, netmask, gateway and DNS survive a reboot.</dd></div>
+<div><dt><code>sudo systemctl restart networking</code></dt><dd>Apply changes made to <code>/etc/network/interfaces</code> without rebooting.</dd></div>
+</dl>
+<p>A static configuration in <code>/etc/network/interfaces</code>:</p>
+<pre><code>auto eth0
+iface eth0 inet static
+    address 192.168.1.2
+    netmask 255.255.255.0
+    gateway 192.168.1.1
+    dns-nameservers 8.8.8.8 8.8.4.4</code></pre>
+
+<h2 id="iptables">Firewall: iptables</h2>
+<p>Linux filters packets in the kernel itself, through a framework called <strong>Netfilter</strong>; <code>iptables</code> is the classic command-line tool for writing rules into it.</p>
+<table>
+<tr><th>Tool</th><th>Role</th></tr>
+<tr><td><strong>Netfilter</strong></td><td>The kernel framework with hooks to intercept and modify packets. Everything below configures this.</td></tr>
+<tr><td><strong>iptables</strong></td><td>The standard CLI for Netfilter rules, organized into tables and chains.</td></tr>
+<tr><td><strong>nftables</strong></td><td>The modern replacement for iptables: better performance, newer syntax.</td></tr>
+<tr><td><strong>UFW</strong></td><td>"Uncomplicated Firewall": a friendlier wrapper built on iptables.</td></tr>
+<tr><td><strong>FirewallD</strong></td><td>A dynamic manager with the idea of network "zones" and named services.</td></tr>
+</table>
+
+<h3>Tables and chains</h3>
+<p>Rules live in a <strong>table</strong> (by purpose) and a <strong>chain</strong> within it (by which packets pass through). The default table is <code>filter</code>, used automatically if <code>-t</code> is left out.</p>
+<table>
+<tr><th>Table</th><th>Purpose</th><th>Built-in chains</th></tr>
+<tr><td><strong>filter</strong></td><td>The default: allow or block packets by IP, port, protocol.</td><td><code>INPUT</code>, <code>OUTPUT</code>, <code>FORWARD</code></td></tr>
+<tr><td><strong>nat</strong></td><td>Rewrite source or destination addresses (NAT).</td><td><code>PREROUTING</code>, <code>POSTROUTING</code></td></tr>
+<tr><td><strong>mangle</strong></td><td>Alter packet header fields (TTL, TOS, Netfilter marks).</td><td><code>PREROUTING</code>, <code>INPUT</code>, <code>FORWARD</code>, <code>OUTPUT</code>, <code>POSTROUTING</code></td></tr>
+<tr><td><strong>raw</strong></td><td>Special-case packets that should skip connection tracking.</td><td><code>PREROUTING</code>, <code>OUTPUT</code></td></tr>
+</table>
+<p><code>INPUT</code> matches traffic arriving for this host, <code>OUTPUT</code> traffic leaving it, and <code>FORWARD</code> traffic passing through it to somewhere else (a router or gateway).</p>
+
+<h3>Targets (-j)</h3>
+<table>
+<tr><th>Target</th><th>What happens to a matched packet</th></tr>
+<tr><td><code>ACCEPT</code></td><td>Let it through.</td></tr>
+<tr><td><code>DROP</code></td><td>Silently discard it &mdash; the sender gets no response at all.</td></tr>
+<tr><td><code>REJECT</code></td><td>Discard it, but send back an error (e.g. "connection refused").</td></tr>
+<tr><td><code>LOG</code></td><td>Record it to the system log, then keep evaluating later rules.</td></tr>
+<tr><td><code>SNAT</code></td><td>Rewrite the source address (outbound private-to-public NAT).</td></tr>
+<tr><td><code>DNAT</code></td><td>Rewrite the destination address (port forwarding).</td></tr>
+<tr><td><code>MASQUERADE</code></td><td>Like <code>SNAT</code>, but for an interface whose IP can change (e.g. DHCP).</td></tr>
+<tr><td><code>REDIRECT</code></td><td>Send the packet to a different local port.</td></tr>
+<tr><td><code>MARK</code></td><td>Tag the packet for later, more advanced routing decisions.</td></tr>
+</table>
+
+<h3>Managing rules</h3>
+<dl>
+<div><dt><code>-t &lt;table&gt;</code></dt><dd>Choose a table; omit it to use <code>filter</code>.</dd></div>
+<div><dt><code>-A &lt;chain&gt;</code></dt><dd><strong>Append</strong> a rule to the end of a chain.</dd></div>
+<div><dt><code>-I &lt;chain&gt; [num]</code></dt><dd><strong>Insert</strong> a rule at the top (or at a specific position). Needed when a later, broader rule would otherwise match first.</dd></div>
+<div><dt><code>-D &lt;chain&gt; &lt;rule&gt;</code><code>-D &lt;chain&gt; &lt;num&gt;</code></dt><dd><strong>Delete</strong> a rule, either by repeating its exact definition or by its line number.</dd></div>
+<div><dt><code>-R &lt;chain&gt; &lt;num&gt; &lt;new rule&gt;</code></dt><dd><strong>Replace</strong> the rule at a given position in one step.</dd></div>
+<div><dt><code>-F [chain]</code></dt><dd><strong>Flush</strong> (delete) every rule in one chain, or the whole table if no chain is named.</dd></div>
+<div><dt><code>-P &lt;chain&gt; &lt;target&gt;</code></dt><dd>Set a built-in chain's <strong>default policy</strong> (what happens when nothing else matches).</dd></div>
+<div><dt><code>-N &lt;name&gt;</code></dt><dd>Create a new, user-defined chain.</dd></div>
+<div><dt><code>-L -v -n --line-numbers</code></dt><dd><strong>List</strong> rules. <code>-v</code> adds packet/byte counters, <code>-n</code> shows numeric IPs/ports (faster, no DNS lookups), <code>--line-numbers</code> shows each rule's index for <code>-D</code>/<code>-R</code>.</dd></div>
+</dl>
+
+<h3>Common matches</h3>
+<dl>
+<div><dt><code>-p tcp</code><code>-p udp</code><code>-p icmp</code></dt><dd>Match a protocol.</dd></div>
+<div><dt><code>-s &lt;ip&gt;</code><code>-d &lt;ip&gt;</code></dt><dd>Match a source or destination address or subnet (e.g. <code>10.10.14.0/24</code>).</dd></div>
+<div><dt><code>--sport &lt;port&gt;</code><code>--dport &lt;port&gt;</code></dt><dd>Match a source or destination port. Needs <code>-p tcp</code> or <code>-p udp</code> first.</dd></div>
+<div><dt><code>-m state --state NEW,ESTABLISHED,RELATED</code></dt><dd>Match by connection state, the classic module.</dd></div>
+<div><dt><code>-m conntrack --ctstate ESTABLISHED,RELATED</code></dt><dd>The more modern connection-tracking equivalent of <code>-m state</code>.</dd></div>
+<div><dt><code>-m multiport --dports 80,443</code></dt><dd>Match several ports, or port ranges, in one rule.</dd></div>
+<div><dt><code>-m iprange --src-range 192.168.1.1-192.168.1.50</code></dt><dd>Match an IP range that isn't a clean CIDR subnet.</dd></div>
+<div><dt><code>-m limit --limit 5/min</code></dt><dd>Only match up to a rate &mdash; useful for throttling floods (a lightweight DoS mitigation) or limiting how often a <code>LOG</code> rule fires.</dd></div>
+<div><dt><code>-m string --string "&lt;text&gt;" --algo bm</code></dt><dd>Match packets whose payload contains a given string.</dd></div>
+<div><dt><code>-m mac --mac-source &lt;mac&gt;</code></dt><dd>Match by the sender's MAC address (only meaningful on a local network segment).</dd></div>
+</dl>
+
+<h2 id="network">Network and processes</h2>
+<dl>
+<div><dt><code>sudo ss -lntp</code></dt><dd>Show listening TCP ports and the programs using them.</dd></div>
+<div><dt><code>sudo ss -lntp | grep '127.0.0.1:5901'</code></dt><dd>Check one address and port.</dd></div>
+<div><dt><code>sudo lsof -i :5901</code></dt><dd>Show which process is using a port.</dd></div>
+<div><dt><code>ps -p &lt;PID&gt; -o pid,comm,args</code></dt><dd>Show a process's name and full command line.</dd></div>
+<div><dt><code>ps aux | grep -i &lt;name&gt;</code></dt><dd>Find a process and see who runs it. <code>a</code> all users' processes, <code>u</code> user-oriented columns (owner, CPU, memory), <code>x</code> also background daemons with no terminal. The <code>grep</code> line itself shows up in the results too.</dd></div>
+<div><dt><code>strace &lt;command&gt;</code><code>sudo strace -p &lt;PID&gt;</code></dt><dd>Watch the system calls a program makes (<code>openat</code>, <code>read</code>, <code>connect</code>). Handy to see which files it opens or why it fails: <code>ENOENT</code> means the file is missing, <code>EACCES</code> means permission denied.</dd></div>
+<div><dt><code>strace -f -e trace=openat,connect &lt;command&gt; 2&gt;&amp;1 | less</code></dt><dd>Show only file opens and network connections, and follow child processes (<code>-f</code>). <code>strace</code> prints to stderr, hence <code>2&gt;&amp;1</code>.</dd></div>
+<div><dt><code>sudo readlink -f /proc/&lt;PID&gt;/exe</code></dt><dd>Show the program file a process is running.</dd></div>
+<div><dt><code>ss -l -4 | grep "LISTEN" | grep -v "127\.0\.0" | wc -l</code></dt><dd>Count IPv4 services listening beyond localhost. <code>-l</code> listening only, <code>-4</code> IPv4, <code>grep -v</code> drops local ones, <code>wc -l</code> counts.</dd></div>
+<div><dt><code>netstat -ln4 | grep LISTEN | grep -v "127\." | wc -l</code></dt><dd>The same count with the older <code>netstat</code>. <code>-n</code> shows numbers instead of names.</dd></div>
+</dl>
+<h3>Troubleshooting and packet capture</h3>
+<dl>
+<div><dt><code>ping &lt;host&gt;</code></dt><dd>Send ICMP echo packets to check that a host is reachable and measure the round-trip time. <code>Ctrl+C</code> to stop.</dd></div>
+<div><dt><code>traceroute &lt;host&gt;</code></dt><dd>Show every router hop to a target, by sending packets with an increasing Time-to-Live (TTL). A row of <code>* * *</code> means that hop is dropping or blocking ICMP, not necessarily that it is down.</dd></div>
+<div><dt><code>netstat -a</code></dt><dd>List every socket: active connections and ports listening, with their protocol and state. See also <code>ss</code>, above.</dd></div>
+<div><dt><code>sudo tcpdump -i eth0</code><code>sudo tcpdump -i eth0 port 80</code></dt><dd>Capture live traffic on an interface, optionally filtered to one port.</dd></div>
+<div><dt><code>sudo tcpdump -i eth0 -w capture.pcap</code><code>tshark -r capture.pcap</code></dt><dd>Save a capture to a file, then read it with <code>tshark</code> (Wireshark's command-line twin) or open it in Wireshark itself.</dd></div>
+
+</dl>
+
+<h2 id="seccheck">Linux security: a hardening checklist</h2>
+<p>Every system carries some risk, but an internet-facing web server with several applications is a far bigger target than an internal box with no exposed services &mdash; harden in proportion to what is actually exposed. None of this is a one-time task: "secure" is a process, not a state a system reaches and stays in.</p>
+<p><strong>Typical situations this applies to:</strong> preparing a server before it goes live on the internet; hardening a CTF or HTB box as practice, then comparing what you did against a checklist; locking down a shared machine with several untrusted users; responding to an incident by closing the holes an attacker could have used next; or a routine audit of a server nobody has touched for months.</p>
+
+<h3>Updates and exposure</h3>
+<dl>
+<div><dt><code>sudo apt update && sudo apt dist-upgrade -y</code></dt><dd>Keep the OS and packages current. Most real-world compromises exploit a known, already-patched bug &mdash; this one command closes more holes than any other single step. <strong>Use case:</strong> the first thing to run on any server you are handed, before touching anything else.</dd></div>
+<div><dt><code>sudo ufw status verbose</code><code>sudo iptables -L -n</code></dt><dd>A host-level firewall is a second layer even behind a network firewall. <strong>Use case:</strong> a server that must stay reachable on one port (say, 443) from anywhere, but should refuse everything else even if a network ACL is ever misconfigured.</dd></div>
+<div><dt><code>systemctl list-units --type=service --state=running</code></dt><dd>Review what is actually running, and disable anything not needed. <strong>Use case:</strong> a default OS image often ships with services (print spoolers, unused daemons) nobody asked for, each one more code that could have a bug.</dd></div>
+</dl>
+
+<h3>SSH and access control</h3>
+<dl>
+<div><dt><code>PermitRootLogin no</code><code>PasswordAuthentication no</code> in <code>/etc/ssh/sshd_config</code></dt><dd>Stop root logging in directly over SSH, and require a key instead of a password (which can be brute-forced). <strong>Use case:</strong> any server reachable from the internet; SSH brute-force attempts against port 22 are constant background noise on the open web.</dd></div>
+<div><dt><code>visudo</code>, e.g. <code>deploy ALL=(root) /usr/bin/systemctl restart app</code></dt><dd><strong>Least privilege:</strong> if a user only ever needs to run one command as root, grant exactly that command in <code>sudoers</code> rather than full <code>sudo</code> rights. <strong>Use case:</strong> a deployment account that restarts one service, with no business reading <code>/etc/shadow</code> or anyone else's files.</dd></div>
+<div><dt><code>sudo apt install fail2ban -y</code></dt><dd>Count failed login attempts per host and automatically ban (usually firewall-block) an IP once it crosses a threshold. <strong>Use case:</strong> any service with password or key-based login exposed to the internet, to blunt automated brute-force scans without you watching the logs yourself.</dd></div>
+</dl>
+
+<h3>Periodic auditing</h3>
+<p>Things that quietly become privilege-escalation paths if nobody checks:</p>
+<dl>
+<div><dt><code>uname -r</code><code>apt list --upgradable | grep linux-image</code></dt><dd>An out-of-date <strong>kernel</strong>. Some kernel versions need a manual update/reboot that a routine <code>apt upgrade</code> does not force. <strong>Use case:</strong> a long-lived server that has never been rebooted &mdash; check whether it is still running last year's kernel.</dd></div>
+<div><dt><code>find / -perm -4000 -type f 2&gt;/dev/null</code></dt><dd>List SUID binaries. <strong>Disable any that are not needed</strong> (<code>chmod -s</code>): every one is a potential path to root if it has a bug. <strong>Use case:</strong> after installing new software, or during a periodic review, to catch a package that quietly added a SUID binary you did not expect.</dd></div>
+<div><dt><code>find / -xdev -type f -perm -0002 2&gt;/dev/null</code></dt><dd>World-writable files. Any user (or a compromised low-privilege account) could edit these. <strong>Use case:</strong> a script run by root that writes to a world-writable path is a classic escalation route.</dd></div>
+<div><dt><code>cat /etc/crontab</code><code>ls -la /etc/cron.*/</code></dt><dd>Misconfigured cron jobs: a root cron job that runs a script a lower-privileged user can edit is an easy escalation. <strong>Use case:</strong> reviewing a server you inherited from someone else, where old scheduled jobs are the most likely thing nobody remembers.</dd></div>
+<div><dt><code>sudo lynis audit system</code></dt><dd><strong>Lynis</strong> runs a broad automated audit and scores the system, flagging most of the above and more in one pass. <strong>Use case:</strong> a quick first look at an unfamiliar or long-neglected machine, before diving into any one area by hand.</dd></div>
+<div><dt><code>sudo chkrootkit</code><code>sudo rkhunter --check</code></dt><dd>Scan for signs of an existing rootkit or known malware. <strong>Use case:</strong> after noticing something odd (a strange process, unexpected outbound traffic) and wanting a second opinion before assuming the worst, or as a routine check on an internet-facing box.</dd></div>
+<div><dt><code>sudo apt install snort -y</code></dt><dd><strong>Snort</strong> is a network intrusion detection system: it watches live traffic for known attack patterns. <strong>Use case:</strong> a server exposed to the internet where you want to be alerted to a scan or exploit attempt, not just discover it after the fact.</dd></div>
+</dl>
+
+<h3>Access control modules</h3>
+<p><strong>SELinux</strong> and <strong>AppArmor</strong> add mandatory access control on top of ordinary file permissions, labeling processes and objects and enforcing policy at the kernel level &mdash; see the Access control and hardening section below for the commands and labs. <strong>Use case:</strong> a multi-tenant server or one running a network-facing service, where you want a compromised process confined even if it finds a bug nothing else caught.</p>
+
+<h3>Checklist: smaller settings worth confirming</h3>
+<ul>
+<li>Remove or disable services and software nobody uses.</li>
+<li>Remove services that authenticate in the clear (plain Telnet, FTP) in favour of encrypted equivalents (SSH, SFTP).</li>
+<li>Confirm NTP is enabled and syslog is running &mdash; accurate timestamps and logs matter most exactly when you need to investigate something.</li>
+<li>Give each person their own account; never share logins, so actions can be attributed.</li>
+<li>Enforce strong passwords, and set password aging with <code>chage</code> so old passwords eventually expire.</li>
+<li>Lock an account after repeated failed logins (<code>pam_tally2</code> / <code>faillock</code>), on top of fail2ban's network-level ban.</li>
+<li>Disable SUID/SGID bits on anything that does not need them (see the audit command above).</li>
+</ul>
+<p>This list is not exhaustive &mdash; how well a system is hardened tracks how well the administrator actually understands it, more than how many boxes on a list got ticked.</p>
+
+<h2 id="hardening">Access control and hardening</h2>
+<p>Several layers decide who, and what, can touch a file or reach a service.</p>
+<table>
+<tr><th>Mechanism</th><th>Type</th><th>How it works</th><th>Key trait</th></tr>
+<tr><td><strong>DAC</strong></td><td>Access model</td><td>The resource's <em>owner</em> sets read/write/execute for users and groups.</td><td>Standard Linux permissions (<code>chmod</code>, <code>chown</code>).</td></tr>
+<tr><td><strong>RBAC</strong></td><td>Access model</td><td>Permissions attach to a <em>role</em>, not to each individual user.</td><td>Scales well where many users share a few job functions.</td></tr>
+<tr><td><strong>SELinux</strong></td><td>MAC, kernel-level</td><td>Labels every process, user and file, and enforces a policy over all of them.</td><td>Very fine-grained; a steep learning curve.</td></tr>
+<tr><td><strong>AppArmor</strong></td><td>MAC, kernel module</td><td>Confines one program at a time with a simple, path-based profile.</td><td>Easier to read than SELinux; Ubuntu and Debian's default.</td></tr>
+<tr><td><strong>TCP Wrappers</strong></td><td>Host-based access control</td><td>Filters incoming connections to a service by the client's IP address.</td><td>Simple network-level filtering only, not file protection, and only for services built with <code>libwrap</code>.</td></tr>
+</table>
+<p><strong>DAC</strong> (discretionary) means the owner decides. <strong>MAC</strong> (mandatory) means a system-wide policy decides, and not even the owner can override it.</p>
+
+<div class="warn" style="background:var(--code);border-left:4px solid var(--accent);padding:8px 12px;margin:10px 0;"><strong>Before touching SELinux or AppArmor policy:</strong> take a VM snapshot. A strict rule can lock out a legitimate service, or you, before you have a chance to undo it.</div>
+
+<h3>SELinux</h3>
+<dl>
+<div><dt><code>sestatus</code><code>getenforce</code></dt><dd>Show whether SELinux is enabled, and its mode (<code>Enforcing</code>, <code>Permissive</code> or <code>Disabled</code>).</dd></div>
+<div><dt><code>sudo semanage login -a -s user_u &lt;linux_user&gt;</code></dt><dd>Map a Linux account to a confined SELinux user (such as <code>user_u</code>), so it is subject to that role's restrictions.</dd></div>
+<div><dt><code>sudo chcon -t admin_home_t &lt;file&gt;</code></dt><dd>Label a file with a restricted type, so a confined user cannot read it even with normal file permissions allowing it.</dd></div>
+<div><dt><code>sudo semanage port -a -t ssh_port_t -p tcp &lt;port&gt;</code></dt><dd>Tell SELinux a non-default port is allowed for a service, such as SSH on a custom port.</dd></div>
+<div><dt><code>sudo semanage login -a -s guest_u &lt;user&gt;</code><code>sudo semanage login -a -s guest_u %&lt;group&gt;</code></dt><dd>Map a user or a group (note the <code>%</code>) to the strictly confined <code>guest_u</code> role, which blocks network access and running services.</dd></div>
+</dl>
+
+<h3>AppArmor</h3>
+<dl>
+<div><dt><code>sudo aa-status</code></dt><dd>List loaded profiles and whether each enforces or only complains.</dd></div>
+<div><dt><code>deny /path/to/secret_file rwklx,</code></dt><dd>A rule inside a profile in <code>/etc/apparmor.d/</code>: deny read, write, lock, link (k, l) and execute (x) on that path.</dd></div>
+<div><dt><code>sudo apparmor_parser -r /etc/apparmor.d/&lt;profile&gt;</code></dt><dd>Reload a profile after editing it, so the change takes effect.</dd></div>
+<div><dt><code>deny network,</code></dt><dd>Inside a PAM-AppArmor "hat" (a sub-profile a user transitions into), deny that user's process any network access for the service.</dd></div>
+</dl>
+
+<h3>TCP Wrappers</h3>
+<p>Checked in order: <code>/etc/hosts.allow</code> first, then <code>/etc/hosts.deny</code> if nothing matched. Only programs built with <code>libwrap</code> respect these files.</p>
+<dl>
+<div><dt><code>sshd: 192.168.1.50</code> in <code>/etc/hosts.allow</code></dt><dd>Allow only that one IP to reach <code>sshd</code> (if nothing else allows the rest).</dd></div>
+<div><dt><code>sshd: 192.168.1.100</code> in <code>/etc/hosts.deny</code></dt><dd>Block that specific IP from <code>sshd</code>.</dd></div>
+<div><dt><code>sshd: 192.168.1.0/255.255.255.0</code> in <code>/etc/hosts.allow</code></dt><dd>Allow a whole subnet.</dd></div>
+<div><dt><code>sshd: 192.168.1.</code> in <code>/etc/hosts.allow</code> + <code>sshd: ALL</code> in <code>/etc/hosts.deny</code></dt><dd>Allow one subnet by wildcard, then deny everyone else.</dd></div>
+<div><dt><code>telnetd: .example.local</code></dt><dd>Match by domain instead of IP: the leading <code>.</code> means "any host in this domain", resolved by reverse DNS.</dd></div>
+<div><dt><code>ALL: .example.com</code> in <code>/etc/hosts.deny</code></dt><dd>Block every service for every host in a domain in one line, using <code>ALL</code> for the service field.</dd></div>
+</dl>
+<p><strong>Order matters:</strong> the first rule that matches the service and host wins, so a narrow exception must come before a broad block that would otherwise catch it first. TCP Wrappers also only gate whether a <em>service</em> accepts a connection &mdash; they say nothing about which <em>ports</em> are reachable, so they complement a firewall rather than replace one.</p>
+
+<h2 id="netservices">Network services: SSH, NFS and VPN</h2>
+<dl>
+<div><dt><code>sudo apt install openssh-server -y</code></dt><dd>Install the SSH server. <code>-y</code> answers "yes" to the prompt.</dd></div>
+<div><dt><code>systemctl status ssh</code></dt><dd>Check that the SSH service is installed and running.</dd></div>
+<div><dt><code>ssh &lt;user&gt;@&lt;ip&gt;</code></dt><dd>Open an encrypted remote terminal on another machine. To log in with a key, see "SSH and Netcat" below.</dd></div>
+<div><dt><code>sudo apt install nfs-kernel-server -y</code></dt><dd>Install the NFS server (share folders over the network).</dd></div>
+<div><dt><code>systemctl status nfs-kernel-server</code></dt><dd>Check that the NFS service is running.</dd></div>
+<div><dt><code>mkdir ~/nfs_sharing</code></dt><dd>Make the folder you want to share.</dd></div>
+<div><dt><code>echo '/home/&lt;user&gt;/nfs_sharing &lt;client&gt;(rw,sync,no_root_squash)' | sudo tee -a /etc/exports</code></dt><dd>Add a share rule: <code>rw</code> read and write, <code>sync</code> write to disk before replying. <code>sudo echo ... &gt;&gt;</code> fails because the redirect runs as you, so use <code>tee -a</code>. <code>no_root_squash</code> lets a remote root act as root on the share, which is risky.</dd></div>
+<div><dt><code>sudo exportfs -ra</code></dt><dd>Apply changes made to <code>/etc/exports</code>.</dd></div>
+<div><dt><code>grep -v "#" /etc/exports</code></dt><dd>Show only the active share rules, hiding comment lines.</dd></div>
+<div><dt><code>mkdir ~/target_nfs</code><code>sudo mount &lt;ip&gt;:/home/&lt;user&gt;/dev_scripts ~/target_nfs</code></dt><dd>On the client, make a mount point and attach the remote folder to it. This needs <code>nfs-common</code> installed.</dd></div>
+<div><dt><code>tree ~/target_nfs</code></dt><dd>Show the mounted folder as a tree.</dd></div>
+<div><dt><code>sudo apt install openvpn -y</code></dt><dd>Install OpenVPN.</dd></div>
+<div><dt><code>sudo openvpn --config internal.ovpn</code></dt><dd>Join a private network using the settings in a <code>.ovpn</code> file. Leave it running and open a second terminal.</dd></div>
+</dl>
+
+<h2 id="remotedesktop">Remote desktop: X11, XDMCP and VNC</h2>
+<p>A remote desktop protocol gives graphical access to a machine over the network, as if sitting in front of it &mdash; for installing software, troubleshooting, or administering a system with no physical access. <strong>RDP</strong> is Windows' protocol; <strong>VNC</strong> is the cross-platform one most used on Linux. Think of them as keys cut for different buildings: RDP is built for Windows, VNC is the more universal key that happens to be the usual choice for Linux.</p>
+
+<h3>X11 (the X Window System)</h3>
+<p>On Linux, the graphical desktop itself talks to the X server over the network stack, even on a single machine with no network at all &mdash; which is what makes X11 <strong>network-transparent</strong>: an application can run on one machine and be displayed on another, rendered locally on the viewer rather than streamed as a video. That saves bandwidth and load compared to VNC or RDP, but X11 sends everything <strong>unencrypted</strong> by default.</p>
+<dl>
+<div><dt>TCP 6000&ndash;6009</dt><dd>The port range an X server listens on. Display <code>:0</code> (the first one) uses port 6000, display <code>:1</code> uses 6001, and so on.</dd></div>
+<div><dt><code>grep X11Forwarding /etc/ssh/sshd_config</code></dt><dd>Check whether the SSH server allows forwarding X11 traffic through the SSH connection. It must say <code>X11Forwarding yes</code>.</dd></div>
+<div><dt><code>ssh -X &lt;user&gt;@&lt;host&gt; /usr/bin/firefox</code></dt><dd>Launch a remote graphical application over an <strong>encrypted SSH tunnel</strong> instead of raw X11. The app runs on the remote machine but its window appears on yours.</dd></div>
+</dl>
+<div class="warn" style="background:var(--code);border-left:4px solid var(--accent);padding:8px 12px;margin:10px 0;"><strong>X11 security:</strong> an open X server on 6000&ndash;6010 with no authentication lets anyone on the network read its windows directly, with tools like <code>xwd</code> or <code>xgrabsc</code> &mdash; no packet sniffing needed. Several CVEs (CVE-2017-2624/2625/2626, in XOrg Server) came from weak session keys that let an attacker run code in another user's X session. Always tunnel X11 over SSH (<code>ssh -X</code>) rather than exposing it directly.</div>
+
+<h3>XDMCP</h3>
+<p>The <strong>X Display Manager Control Protocol</strong>, over <strong>UDP port 177</strong>, redirects a whole graphical session (GNOME, KDE) to a remote X terminal. It predates X11-over-SSH and has <strong>no encryption</strong>, so it is vulnerable to man-in-the-middle attacks that intercept or impersonate either side of the session. Avoid it outside an isolated, trusted network.</p>
+
+<h3>VNC (Virtual Network Computing)</h3>
+<p>VNC shares an actual desktop session over the <strong>RFB protocol</strong>, encrypted and password-protected, and renders the screen on the remote side then streams it &mdash; unlike X11, which renders locally. It listens on <strong>TCP 5900</strong> for display <code>:0</code>, then <code>5901</code> for <code>:1</code>, <code>5902</code> for <code>:2</code>, and so on.</p>
+<dl>
+<div><dt>TigerVNC, TightVNC, RealVNC, UltraVNC</dt><dd>Common VNC implementations. RealVNC and UltraVNC are the most used for their encryption and stronger security.</dd></div>
+<div><dt><code>sudo apt install xfce4 xfce4-goodies tigervnc-standalone-server -y</code></dt><dd>Install TigerVNC and the XFCE4 desktop. XFCE is used because GNOME sessions over VNC tend to be unstable.</dd></div>
+<div><dt><code>vncpasswd</code></dt><dd>Set the password required to connect. It also offers an optional, separate view-only password.</dd></div>
+<div><dt><code>~/.vnc/xstartup</code></dt><dd>A script run when the VNC session starts, saying which desktop environment to launch.</dd></div>
+<div><dt><code>~/.vnc/config</code></dt><dd>Session settings such as screen <code>geometry</code> and <code>dpi</code>.</dd></div>
+<div><dt><code>vncserver</code></dt><dd>Start a new VNC session (for example on display <code>:1</code>, port 5901).</dd></div>
+<div><dt><code>vncserver -list</code></dt><dd>List running sessions with their display, port and process ID.</dd></div>
+<div><dt><code>vncserver -kill :1</code></dt><dd>Stop a session by its display number.</dd></div>
+<div><dt><code>ssh -L 5901:127.0.0.1:5901 -N -f -l &lt;user&gt; &lt;host&gt;</code></dt><dd><strong>Encrypt the connection</strong> with an SSH tunnel: forward local port 5901 to the VNC port on the remote host. <code>-N</code> runs no remote command, <code>-f</code> backgrounds it.</dd></div>
+<div><dt><code>xtightvncviewer localhost:5901</code></dt><dd>Connect through the tunnel, as if the VNC server were local.</dd></div>
+</dl>
+
+<h2 id="webservers">Web servers and file transfers</h2>
+<p>Quick ways to serve the files in a folder, for example to move a tool onto another machine. They have no password, so stop them when you are done.</p>
+<dl>
+<div><dt><code>sudo apt install apache2 -y</code></dt><dd>Install the Apache web server.</dd></div>
+<div><dt><code>python3 -m http.server</code></dt><dd>Serve the current folder on port 8000. Python is usually already installed (<code>sudo apt install python3 -y</code> if not).</dd></div>
+<div><dt><code>python3 -m http.server --directory &lt;folder&gt;</code></dt><dd>Serve a specific folder instead of the current one.</dd></div>
+<div><dt><code>sudo python3 -m http.server 443</code></dt><dd>Use a different port. Ports below 1024 need <code>sudo</code>.</dd></div>
+<div><dt><code>sudo npm install -g http-server</code></dt><dd>Install the Node.js <code>http-server</code> tool for all users (<code>-g</code> is global).</dd></div>
+<div><dt><code>http-server -p 8080</code><code>npx http-server -p 8080</code></dt><dd>Serve on port 8080 (<code>-p</code> sets the port). <code>npx</code> downloads and runs it once without installing.</dd></div>
+<div><dt><code>php -S 127.0.0.1:8080</code></dt><dd>PHP's built-in server, reachable only from this machine.</dd></div>
+<div><dt><code>php -S 0.0.0.0:8080</code></dt><dd>Listen on all network interfaces so other machines can download from you. Anyone who can reach the port can read the folder.</dd></div>
+<div><dt><code>php -S 127.0.0.1:8080 -t &lt;folder&gt;</code></dt><dd><code>-t</code> sets the folder to serve.</dd></div>
+<div><dt><code>wget http://&lt;your-ip&gt;:8000/&lt;file&gt;</code></dt><dd>On the receiving machine, download the file from your server.</dd></div>
+</dl>
+
+<h2 id="disks">File systems, inodes, disks and mounting</h2>
+<p>A file system decides how files are stored on a disk. Pick one for crash recovery, file size, speed and compatibility with other systems.</p>
+<table>
+<tr><th>File system</th><th>Journaling</th><th>Best for</th></tr>
+<tr><td><strong>ext2</strong></td><td>No</td><td>Low-overhead storage, such as older USB drives</td></tr>
+<tr><td><strong>ext3</strong></td><td>Yes</td><td>Older Linux setups that need crash recovery</td></tr>
+<tr><td><strong>ext4</strong></td><td>Yes</td><td>The default on most modern Linux systems: a good balance of speed and reliability</td></tr>
+<tr><td><strong>Btrfs</strong></td><td>Yes</td><td>Snapshots and built-in data integrity checks</td></tr>
+<tr><td><strong>XFS</strong></td><td>Yes</td><td>High performance and very large files</td></tr>
+<tr><td><strong>NTFS</strong></td><td>Yes</td><td>Dual-boot machines, or drives shared with Windows</td></tr>
+</table>
+<p><strong>Journaling</strong> means the file system writes down what it is about to do before doing it, so after a crash or power cut it can finish or undo the operation instead of ending up corrupted.</p>
+
+<h3>How Linux organizes files</h3>
+<p>Everything lives in one tree that starts at the root directory <code>/</code>. Other drives are attached (mounted) onto folders in that tree.</p>
+<dl>
+<div><dt><code>ls -il</code><code>stat &lt;file&gt;</code></dt><dd><strong>Inode.</strong> A data structure holding a file's metadata: permissions, owner, size, timestamps and where its data sits on disk. It does <em>not</em> hold the file's name or content (the folder links the name to the inode). The <strong>inode table</strong> is the database the kernel uses to find files fast. <code>ls -i</code> shows the inode number.</dd></div>
+<div><dt><code>df -i</code></dt><dd><strong>Inode exhaustion.</strong> Every file uses one inode, so a drive holding millions of tiny files can run out of inodes while it still has free space. Symptom: "No space left on device" even though <code>df -h</code> shows room. <code>df -i</code> shows inodes used and free.</dd></div>
+<div><dt><code>ls -l</code></dt><dd><strong>File types</strong> show as the first character: <code>-</code> regular file (text or binary data), <code>d</code> directory (a container holding references to other files), <code>l</code> symbolic link.</dd></div>
+<div><dt><code>ln -s &lt;target&gt; &lt;link&gt;</code><code>readlink -f &lt;link&gt;</code></dt><dd><strong>Symbolic link (symlink).</strong> A shortcut that points to another file or folder without copying its data. Delete the target and the link is left broken. <code>readlink -f</code> shows where it really leads.</dd></div>
+<div><dt><code>-rwxr-x---</code></dt><dd><strong>Permissions</strong> are read (<code>r</code>), write (<code>w</code>) and execute (<code>x</code>), set separately for three groups: the owner, the owning group, and everyone else. This one reads: owner <code>rwx</code>, group <code>r-x</code>, others nothing. Change them with <code>chmod</code>.</dd></div>
+</dl>
+
+<h3>Disks, mounting and swap</h3>
+<p>A physical drive is split into <strong>partitions</strong>, each is <strong>formatted</strong> with a file system, then <strong>mounted</strong> on a folder (the mount point).</p>
+<dl>
+<div><dt><code>sudo fdisk -l</code><code>lsblk</code></dt><dd>List disks and their partitions (such as <code>/dev/sda1</code>). <code>lsblk</code> shows them as a tree with their mount points.</dd></div>
+<div><dt><code>blkid</code></dt><dd>Show each partition's <strong>UUID</strong> (a permanent ID) and file system type.</dd></div>
+<div><dt><code>mount</code><code>findmnt</code></dt><dd>Show what is mounted and where. <code>findmnt</code> prints it as a tree.</dd></div>
+<div><dt><code>sudo mkdir -p /mnt/usb</code><code>sudo mount /dev/sdb1 /mnt/usb</code></dt><dd>Mount a partition. The folder must exist first. Its files then appear under <code>/mnt/usb</code>.</dd></div>
+<div><dt><code>sudo umount /mnt/usb</code></dt><dd>Unmount it (the command is <code>umount</code>, with no "n"). Always do this before unplugging a drive so pending writes are saved.</dd></div>
+<div><dt><code>lsof /mnt/usb</code><code>lsof | grep &lt;username&gt;</code></dt><dd><strong>Busy drive.</strong> You cannot unmount while a process is reading or writing on it ("target is busy"). <code>lsof</code> lists open files: find the process, close it, then run <code>umount</code> again. <code>fuser -vm /mnt/usb</code> is a shorter way to list them.</dd></div>
+<div><dt><code>sudo mkfs.ext4 /dev/sdb1</code></dt><dd>Format a partition with ext4. <strong>This erases everything on it</strong>, so check the device name with <code>lsblk</code> first.</dd></div>
+<div><dt><code>cat /etc/fstab</code></dt><dd>The list of drives mounted automatically at boot.</dd></div>
+<div><dt><code>UUID=&lt;uuid&gt; /mnt/data ext4 defaults 0 2</code></dt><dd>An <code>/etc/fstab</code> line. Columns: what to mount, where, file system type, options, dump flag (<code>0</code>, unused today), fsck order (<code>2</code> for data drives, <code>1</code> for <code>/</code>, <code>0</code> never). Use the UUID from <code>blkid</code>, because names like <code>/dev/sdb1</code> can change between boots. Add <code>noauto</code> to the options to stop it mounting at startup.</dd></div>
+<div><dt><code>sudo mount -a</code></dt><dd>Mount everything in <code>/etc/fstab</code> now. Run it after editing the file: an error here is better than a machine that fails to boot.</dd></div>
+<div><dt><code>sudo mkswap /dev/sdX</code><code>sudo swapon /dev/sdX</code></dt><dd><strong>Swap</strong> is disk space used as overflow when RAM is full, and where the system state is saved during hibernation. <code>mkswap</code> formats a partition for it and <code>swapon</code> starts using it. Replace <code>sdX</code> with the real partition. <strong>Encrypt swap</strong> if the machine handles sensitive data, since memory contents (even passwords) can end up there.</dd></div>
+<div><dt><code>swapon --show</code><code>free -h</code></dt><dd>Check that swap is active and how much RAM and swap are used. <code>sudo swapoff /dev/sdX</code> turns it off.</dd></div>
+</dl>
+
+<h3>Try it safely: a virtual disk</h3>
+<p>This uses an ordinary file as a disk, so no real drive is touched.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">dd</span> if=<span class="p">/dev/zero</span> of=disk.img bs=1M count=64     <span class="cm"># a 64 MB empty file</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">mkfs.ext4</span> disk.img                             <span class="cm"># put an ext4 file system in it</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">mkdir</span> <span class="o">-p</span> <span class="p">/mnt/test</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">mount</span> <span class="o">-o</span> loop disk.img <span class="p">/mnt/test</span>          <span class="cm"># attach it like a real drive</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">df</span> <span class="o">-h</span> <span class="p">/mnt/test</span> <span class="op">&amp;&amp;</span> <span class="c">df</span> <span class="o">-i</span> <span class="p">/mnt/test</span>             <span class="cm"># space and inodes</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">touch</span> <span class="p">/mnt/test/hello.txt</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">ls</span> <span class="o">-il</span> <span class="p">/mnt/test</span>                               <span class="cm"># inode number of the new file</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">umount</span> <span class="p">/mnt/test</span>                          <span class="cm"># detach it</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">rm</span> disk.img</code></pre>
+
+<h2 id="backup">Backups (rsync, Duplicity, Deja Dup)</h2>
+<p>Ubuntu has three main backup tools. They trade speed, encryption and ease of use differently.</p>
+<table>
+<tr><th>Tool</th><th>Interface</th><th>Encryption built in</th><th>Best for</th></tr>
+<tr><td><strong>rsync</strong></td><td>Command line</td><td>No (use it over SSH)</td><td>Fast, incremental copies, local or remote</td></tr>
+<tr><td><strong>Duplicity</strong></td><td>Command line</td><td>Yes</td><td>Encrypted backups to a remote server or cloud storage</td></tr>
+<tr><td><strong>Deja Dup</strong></td><td>Desktop app</td><td>Yes</td><td>Simple desktop backups (it uses rsync or Duplicity underneath)</td></tr>
+</table>
+
+<h3>rsync commands</h3>
+<p>rsync only transfers the parts of files that changed, which saves time and bandwidth. In <code>user@host:/path</code>, <code>user</code> is the account on the remote machine.</p>
+<dl>
+<div><dt><code>sudo apt install rsync -y</code></dt><dd>Install rsync.</dd></div>
+<div><dt><code>rsync -av /src/dir user@host:/dest/dir</code></dt><dd>Back up a folder to a remote machine, keeping permissions and timestamps. Swap the two paths to copy between local folders.</dd></div>
+<div><dt><code>rsync -av /src/dir/ user@host:/dest/dir/</code></dt><dd><strong>Trailing slash matters.</strong> <code>/src/dir</code> copies the folder itself into the destination. <code>/src/dir/</code> copies only what is inside it.</dd></div>
+<div><dt><code>rsync -avz --backup --backup-dir=/backup/old --delete /src/dir user@host:/dest/dir</code></dt><dd>Compressed, incremental sync that keeps old versions. Files that changed are moved into <code>/backup/old</code> instead of being overwritten, and files deleted at the source are deleted at the destination too.</dd></div>
+<div><dt><code>rsync -avn --delete /src/dir/ user@host:/dest/dir/</code></dt><dd><code>-n</code> (<code>--dry-run</code>) shows what <em>would</em> happen without changing anything. <strong>Always do this first when using <code>--delete</code>.</strong></dd></div>
+<div><dt><code>rsync -av user@host:/dest/dir /src/dir</code></dt><dd>Restore from a backup: the same command with source and destination swapped.</dd></div>
+<div><dt><code>rsync -avz -e ssh /src/dir user@host:/dest/dir</code></dt><dd>Send the data through an encrypted SSH tunnel. rsync has no encryption of its own.</dd></div>
+<div><dt><code>rsync -avz -e "ssh -p 2222 -i ~/.ssh/backup_key" /src/dir/ user@host:/dest/dir/</code></dt><dd>Use another SSH port (<code>-p</code>) or a specific key (<code>-i</code>).</dd></div>
+<div><dt><code>rsync -av --exclude '*.tmp' --exclude 'cache/' /src/dir/ /dest/dir/</code></dt><dd>Skip files that match a pattern.</dd></div>
+</dl>
+
+<h3>What the options mean</h3>
+<dl>
+<div><dt><code>-a</code></dt><dd><strong>Archive.</strong> Recurse into folders and keep permissions, timestamps, symbolic links and ownership.</dd></div>
+<div><dt><code>-v</code></dt><dd><strong>Verbose.</strong> Print each file as it is transferred.</dd></div>
+<div><dt><code>-z</code></dt><dd><strong>Compress</strong> the data while sending it. Helps on slow networks, not on a local copy.</dd></div>
+<div><dt><code>--backup</code> <code>--backup-dir=&lt;dir&gt;</code></dt><dd>Keep the older version of every changed file in a separate folder instead of overwriting it.</dd></div>
+<div><dt><code>--delete</code></dt><dd>Remove files from the destination that no longer exist in the source. This makes the destination a mirror, and a wrong source path can wipe it.</dd></div>
+<div><dt><code>-e ssh</code></dt><dd>Run the transfer over SSH, which encrypts it.</dd></div>
+</dl>
+
+<h3>Encrypting the backup itself</h3>
+<p>SSH only protects data on the way. To protect it at rest, add one of these:</p>
+<dl>
+<div><dt><code>gpg -c backup.tar</code><code>gpg backup.tar.gpg</code></dt><dd><strong>GnuPG.</strong> Encrypt a file with a password (creates <code>backup.tar.gpg</code>), then decrypt it.</dd></div>
+<div><dt><code>eCryptfs</code></dt><dd>Encrypts a folder, such as a home directory, on the fly.</dd></div>
+<div><dt><code>LUKS</code> (<code>cryptsetup</code>)</dt><dd>Encrypts a whole disk or partition, such as a backup drive.</dd></div>
+<div><dt><code>sudo apt install duplicity -y</code><code>duplicity /src/dir sftp://user@host//backups</code></dt><dd><strong>Duplicity</strong> encrypts for you (with GnuPG) and makes incremental backups. A double slash after the host means an absolute path.</dd></div>
+<div><dt><code>duplicity restore sftp://user@host//backups /restore/dir</code></dt><dd>Restore a Duplicity backup into a folder.</dd></div>
+</dl>
+
+<h3>Automating backups (SSH and cron)</h3>
+<p>For unattended remote backups you need three things: a login without a password prompt, a script, and a schedule.</p>
+<ol>
+<li><strong>Create an SSH key pair:</strong> <code>ssh-keygen -t ed25519 -f ~/.ssh/backup_key -N ""</code>. The empty passphrase (<code>-N ""</code>) lets it run without you, so anyone who gets the private key can log in. Use a dedicated key and keep it in <code>~/.ssh</code> with <code>chmod 600</code>. (<code>-t rsa -b 2048</code> also works but is older.)</li>
+<li><strong>Copy the public key to the backup server:</strong> <code>ssh-copy-id -i ~/.ssh/backup_key.pub user@backup_server</code>.</li>
+<li><strong>Write the script</strong> (for example <code>RSYNC_Backup.sh</code>), starting with <code>#!/bin/bash</code> and containing your <code>rsync</code> command.</li>
+<li><strong>Make it executable:</strong> <code>chmod +x RSYNC_Backup.sh</code>. Check that only you can edit it (<code>ls -l</code>), or someone else could change what runs on a schedule.</li>
+<li><strong>Schedule it:</strong> <code>crontab -e</code>, then add a line such as <code>0 * * * * /path/to/RSYNC_Backup.sh</code> (every hour, on the hour).</li>
+</ol>
+
+<h2 id="decode">Decoding and decompressing</h2>
+<dl>
+<div><dt><code>base64 -d data.txt</code></dt><dd>Decode Base64 (an encoding, not encryption).</dd></div>
+<div><dt><code>tr 'A-Za-z' 'N-ZA-Mn-za-m' &lt; data.txt</code></dt><dd>Decode ROT13 (shift each letter 13 places).</dd></div>
+<div><dt><code>xxd -r data.txt &gt; data</code></dt><dd>Turn a hex dump back into the original file.</dd></div>
+<div><dt><code>gzip -d file.gz</code><code>bzip2 -d file.bz2</code><code>xz -d file.xz</code></dt><dd>Decompress by format. <code>gzip</code> needs the <code>.gz</code> ending, so rename first if needed.</dd></div>
+<div><dt><code>tar -xf file.tar</code></dt><dd>Extract a tar archive. If data is compressed several times, run <code>file</code> after each step.</dd></div>
+</dl>
+
+<h2 id="remote">SSH and Netcat</h2>
+<dl>
+<div><dt><code>chmod 600 sshkey.private</code></dt><dd>Make a private key readable only by you (SSH requires this).</dd></div>
+<div><dt><code>ssh -i sshkey.private bandit14@bandit.labs.overthewire.org -p 2220</code></dt><dd>Log in with a key (<code>-i</code>) on port 2220 (<code>-p</code>). Run it from your own computer.</dd></div>
+<div><dt><code>nc localhost 30000</code></dt><dd>Open a raw connection to a port on this machine.</dd></div>
+<div><dt><code>echo "&lt;password&gt;" | nc localhost 30000</code></dt><dd>Send text straight to that service.</dd></div>
+</dl>
+
+<h2 id="crypto">Decryption (OpenSSL, AES-256-CBC)</h2>
+<dl>
+<div><dt><code>openssl enc -d -aes-256-cbc -in encrypted.txt -out decrypted.txt</code></dt><dd>Decrypt a file; it asks for the password. Settings must match those used to encrypt.</dd></div>
+<div><dt><code>openssl enc -d -aes-256-cbc -a -in encrypted.txt -out decrypted.txt</code></dt><dd>Use <code>-a</code> if the input is Base64 text.</dd></div>
+<div><dt><code>openssl enc -d -aes-256-cbc -in encrypted.txt -out decrypted.txt -pass pass:&lt;password&gt;</code></dt><dd>Give the password in the command. It may be saved in your shell history.</dd></div>
+</dl>
+
+<h2 id="solaris">Solaris vs Linux</h2>
+<p><strong>Solaris</strong> is a Unix operating system, originally from Sun Microsystems and now owned by Oracle, built for stability, scalability and high-end hardware. It is proprietary (closed-source), unlike most Linux distributions, and shows up most in banking, finance, government and large data centers, where mission-critical reliability matters more than openness or cost. Knowing its differences from Linux matters mainly if you ever land on a Solaris box during an assessment or admin task: the commands you reach for out of habit often don't exist there.</p>
+
+<h3>Key differences at a glance</h3>
+<table>
+<tr><th>Area</th><th>Linux (typical distro)</th><th>Solaris</th></tr>
+<tr><td>Source</td><td>Open source</td><td>Proprietary (Oracle)</td></tr>
+<tr><td>Filesystem</td><td>Often ext4; ZFS available</td><td>ZFS is standard</td></tr>
+<tr><td>Service management</td><td>systemd</td><td>SMF (Service Management Facility)</td></tr>
+<tr><td>Package manager</td><td>APT, dnf/yum, pacman, &hellip;</td><td>IPS (<code>pkg</code>), or legacy <code>pkgadd</code></td></tr>
+<tr><td>Privilege model</td><td><code>sudo</code></td><td>RBAC (granular roles); <code>sudo</code> only since Solaris 11</td></tr>
+</table>
+<p>The differences mostly fall into six buckets: filesystem, process management, package management, kernel/hardware support, system monitoring, and security.</p>
+
+<h3>Directory layout</h3>
+<p>Mostly familiar from Linux, with a couple of Solaris-specific additions.</p>
+<table>
+<tr><th>Directory</th><th>Contents</th></tr>
+<tr><td><code>/</code></td><td>Root: every other directory hangs off this one.</td></tr>
+<tr><td><code>/bin</code></td><td>Essential binaries needed to boot and run the base system.</td></tr>
+<tr><td><code>/boot</code></td><td>Boot loader and kernel images.</td></tr>
+<tr><td><code>/dev</code></td><td>Device files for attached hardware.</td></tr>
+<tr><td><code>/etc</code></td><td>System configuration: startup scripts, authentication data.</td></tr>
+<tr><td><code>/home</code></td><td>Users' home directories.</td></tr>
+<tr><td><code>/kernel</code></td><td><strong>Solaris-specific:</strong> kernel modules and related files (on Linux these live under <code>/lib/modules</code> instead).</td></tr>
+<tr><td><code>/lib</code></td><td>Libraries needed by <code>/bin</code> and <code>/sbin</code>.</td></tr>
+<tr><td><code>/lost+found</code></td><td>Where the filesystem checker puts recovered files.</td></tr>
+<tr><td><code>/mnt</code></td><td>A conventional place to mount filesystems temporarily.</td></tr>
+<tr><td><code>/opt</code></td><td>Optional, manually installed software packages.</td></tr>
+<tr><td><code>/proc</code></td><td>A live view of running processes and kernel state, as files.</td></tr>
+<tr><td><code>/sbin</code></td><td>Binaries for system administration.</td></tr>
+<tr><td><code>/tmp</code></td><td>Temporary files, usually cleared on reboot.</td></tr>
+<tr><td><code>/usr</code></td><td>Read-only, shared data and programs: docs, libraries, executables.</td></tr>
+<tr><td><code>/var</code></td><td>Data that changes often: logs, mail spools, print spools.</td></tr>
+</table>
+
+<h3>The same task, two operating systems</h3>
+<dl>
+<div><dt><code>uname -a</code></dt><dd><strong>Linux:</strong> kernel name, hostname, kernel version, architecture, OS name &mdash; one compact line.</dd></div>
+<div><dt><code>showrev -a</code></dt><dd><strong>Solaris equivalent:</strong> a more detailed report, including patch level and hardware provider, that <code>uname</code> alone doesn't give you.</dd></div>
+<div><dt><code>sudo apt-get install apache2</code></dt><dd><strong>Linux (Debian-based):</strong> install a package with APT.</dd></div>
+<div><dt><code>pkgadd -d SUNWapchr</code></dt><dd><strong>Solaris:</strong> install a package with the legacy Solaris Package Manager, no <code>sudo</code> needed. Solaris traditionally used RBAC instead of <code>sudo</code> for privilege assignment; <code>sudo</code> itself only arrived in Solaris 11. Modern Solaris more often uses <code>pkg install &lt;name&gt;</code> (the IPS package manager).</dd></div>
+<div><dt><code>chmod 700 &lt;file&gt;</code></dt><dd>Identical on both: permissions work the same way.</dd></div>
+<div><dt><code>find / -perm 4000</code></dt><dd><strong>Linux:</strong> find files with permission mode exactly <code>4000</code> (the SUID bit, with every other bit zero &mdash; an exact match, easy to miss real SUID files that also have other bits set). <code>find / -perm -4000</code> (with the leading <code>-</code>) is the version that actually matches <em>any</em> file with the SUID bit set, whatever else its permissions are &mdash; the one worth using on Linux too.</dd></div>
+<div><dt><code>find / -perm -4000</code></dt><dd><strong>Solaris:</strong> the same SUID search. The leading <code>-</code> here is not optional the way it can be skipped (incorrectly) on Linux &mdash; Solaris's <code>find</code> expects it for a "these bits or more" match.</dd></div>
+<div><dt><code>share -F nfs -o rw /export/home</code></dt><dd><strong>Solaris:</strong> share a directory over NFS with read/write access. The Linux equivalent is adding a line to <code>/etc/exports</code> and running <code>exportfs -ra</code> (see "SSH, NFS and VPN" above).</dd></div>
+<div><dt><code>cat /etc/dfs/dfstab</code></dt><dd><strong>Solaris:</strong> where NFS share definitions persist across reboots &mdash; Solaris's equivalent of Linux's <code>/etc/exports</code>.</dd></div>
+<div><dt><code>mount -F nfs &lt;ip&gt;:/nfs_share /mnt/local</code></dt><dd><strong>Solaris:</strong> mount a remote NFS share. The <code>-F nfs</code> flag names the filesystem type; Linux's <code>mount</code> infers it automatically or takes <code>-t nfs</code>.</dd></div>
+<div><dt><code>sudo lsof -c apache2</code></dt><dd><strong>Linux:</strong> list every file (including sockets) a process has open, by command name.</dd></div>
+<div><dt><code>pfiles `pgrep httpd`</code></dt><dd><strong>Solaris equivalent</strong> of <code>lsof</code> for one process: similar output, found by PID instead of by name.</dd></div>
+<div><dt><code>sudo strace -p `pgrep apache2`</code></dt><dd><strong>Linux:</strong> trace the system calls a running process makes (see "Networking & Process Inspection" above).</dd></div>
+<div><dt><code>truss ls</code></dt><dd><strong>Solaris equivalent</strong> of <code>strace</code>. Two differences worth knowing: <code>truss</code> can also trace signals sent to a process, and it can follow child processes automatically &mdash; <code>strace</code> only traces the process named on the command line unless told otherwise (<code>-f</code>).</dd></div>
+</dl>
+
+<h2 id="tutorial">Tutorial 1: an automatic backup with SSH and cron (6 steps)</h2>
+<p>A safe practice run on one machine: copy <code>~/to_backup</code> into <code>~/synced_backup</code> every minute, using SSH to <code>127.0.0.1</code> (your own computer) as if it were a remote server. It needs the SSH server (see "SSH, NFS and VPN" above).</p>
+
+<h3>1. Create the folders and a test file</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">mkdir</span> <span class="p">~/to_backup</span> <span class="p">~/synced_backup</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">touch</span> <span class="p">~/to_backup/testfile.txt</span></code></pre>
+<h3>2. Set up passwordless SSH to yourself</h3>
+<p>A dedicated key avoids overwriting an existing <code>id_rsa</code>.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">apt</span> install openssh-server <span class="o">-y</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">ssh-keygen</span> <span class="o">-t</span> ed25519 <span class="o">-f</span> <span class="p">~/.ssh/backup_key</span> <span class="o">-N</span> <span class="str">""</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">ssh-copy-id</span> <span class="o">-i</span> <span class="p">~/.ssh/backup_key.pub</span> <span class="v">$(whoami)</span>@127.0.0.1</code></pre>
+<h3>3. Write the backup script</h3>
+<p>The quoted <code>'EOF'</code> stops your shell from filling in the variables now, so they are resolved when the script runs. <code>whoami</code> is used because cron does not always set <code>$USER</code>.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">cat</span> <span class="op">&lt;&lt;</span> <span class="str">'EOF'</span> <span class="op">&gt;</span> <span class="p">~/RSYNC_Backup.sh</span>
+<span class="cm">#!/bin/bash</span>
+<span class="c">rsync</span> <span class="o">-avz</span> <span class="o">-e</span> <span class="str">"ssh -i <span class="v">$HOME</span>/.ssh/backup_key"</span> <span class="str">"<span class="v">$HOME</span>/to_backup/"</span> <span class="str">"<span class="v">$(whoami)</span>@127.0.0.1:synced_backup/"</span>
+<span class="c">EOF</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">chmod</span> +x <span class="p">~/RSYNC_Backup.sh</span></code></pre>
+<h3>4. Run it once by hand</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">~/RSYNC_Backup.sh</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">ls</span> <span class="p">~/synced_backup</span>        <span class="cm"># testfile.txt should be here</span></code></pre>
+<h3>5. Schedule it every minute</h3>
+<p>Run <code>crontab -e</code> and add this line. Cron uses a short environment, so the script is called by full path, and its output goes to a log.</p>
+<pre class="term"><code><span class="str">* * * * *</span> <span class="v">$HOME</span><span class="p">/RSYNC_Backup.sh</span> <span class="op">&gt;&gt;</span> <span class="v">$HOME</span><span class="p">/backup.log</span> <span class="op">2&gt;&amp;1</span></code></pre>
+<h3>6. Check that it works, then clean up</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">touch</span> <span class="p">~/to_backup/new_file.txt</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">sleep</span> 60
+<span class="ps">└──╼ <b>$</b> </span><span class="c">ls</span> <span class="p">~/synced_backup</span>        <span class="cm"># new_file.txt appears within a minute</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">tail</span> <span class="p">~/backup.log</span>         <span class="cm"># the rsync output of each run</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">crontab</span> <span class="o">-e</span>                <span class="cm"># delete the line from step 5 when you are done</span></code></pre>
+<p>Only the changed files are sent each time, so later runs are almost instant. For a real backup, change the folders, use a real server instead of <code>127.0.0.1</code>, and run every hour or every night (<code>0 2 * * *</code>).</p>
+
+<h2 id="tutorial2">Tutorial 2: an incremental backup with a systemd timer</h2>
+<p>A more complete setup, adapted from a Learn Linux TV video. It copies a folder to a backup drive every night, <strong>keeps the old version of every file that changes or is deleted</strong>, refuses to run if the drive is not mounted, and raises an alert if a backup does not happen. Tutorial 1 used cron, this one uses a systemd timer.</p>
+<p>Afterwards the backup drive looks like this:</p>
+<pre class="term"><code><span class="p">/mnt/backup/</span>
+<span class="p">├── current/</span>                 <span class="cm">the latest copy of your files</span>
+<span class="p">├── previous/</span>
+<span class="p">│   ├── 2026-12-20/</span>          <span class="cm">versions replaced or deleted on that day</span>
+<span class="p">│   └── 2026-12-21/</span>
+<span class="p">└── logs/</span>                    <span class="cm">backup.log and backup_error.log</span></code></pre>
+<h3>1. Install rsync and mount the backup drive</h3>
+<p>The destination must be a separate disk or share, mounted at <code>/mnt/backup</code>. For an NFS share, install <code>nfs-common</code> too.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">apt</span> install rsync nfs-common <span class="o">-y</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">mkdir</span> <span class="o">-p</span> <span class="p">/mnt/backup</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">mount</span> <span class="ph">&lt;ip&gt;</span><span class="p">:/</span><span class="ph">&lt;share&gt;</span> <span class="p">/mnt/backup</span>     <span class="cm"># NFS share</span>
+<span class="cm"># or a local drive: sudo mount /dev/sdb1 /mnt/backup</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">mountpoint</span> <span class="p">/mnt/backup</span>                   <span class="cm"># prints "is a mountpoint"</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">mkdir</span> <span class="p">~/my_files</span> <span class="op">&amp;&amp;</span> <span class="c">touch</span> <span class="p">~/my_files/one.txt</span> <span class="p">~/my_files/two.txt</span></code></pre>
+<h3>2. Write the script</h3>
+<p>Save it as <code>backup.sh</code> (the next step moves it into place).</p>
+<pre class="term"><code><span class="cm">#!/bin/bash</span>
+
+<span class="v">BACKUP_SOURCE</span><span class="op">=</span><span class="str">"/home/&lt;user&gt;/my_files"</span>
+<span class="v">BACKUP_MOUNT</span><span class="op">=</span><span class="str">"/mnt/backup"</span>
+<span class="v">BACKUP_DEST</span><span class="op">=</span><span class="str">"<span class="v">$BACKUP_MOUNT</span>/current"</span>
+<span class="v">CURRENT_DATE</span><span class="op">=</span><span class="v">$(date +%Y-%m-%d)</span>
+<span class="v">LOG_PATH</span><span class="op">=</span><span class="str">"<span class="v">$BACKUP_MOUNT</span>/logs"</span>
+<span class="v">PREVIOUS_FILES</span><span class="op">=</span><span class="str">"<span class="v">$BACKUP_MOUNT</span>/previous/<span class="v">$CURRENT_DATE</span>"</span>
+<span class="v">HEALTHCHECK_URL</span><span class="op">=</span><span class="str">"https://hc-ping.com/your-uuid-here"</span>
+
+<span class="cm"># Safety check: stop if the backup drive is not mounted</span>
+<span class="kw">if</span> <span class="kw">!</span> <span class="c">mountpoint</span> <span class="o">-q</span> <span class="str">"<span class="v">$BACKUP_MOUNT</span>"</span><span class="op">;</span> <span class="kw">then</span>
+    <span class="c">exit</span> 1
+<span class="kw">fi</span>
+
+<span class="cm"># Create the folders for logs and old versions</span>
+<span class="c">mkdir</span> <span class="o">-p</span> <span class="str">"<span class="v">$LOG_PATH</span>"</span> <span class="str">"<span class="v">$PREVIOUS_FILES</span>"</span>
+
+<span class="cm"># Run rsync: normal output and errors go to separate logs</span>
+<span class="c">rsync</span> <span class="o">-av</span> <span class="o">--delete</span> <span class="o">--backup</span> <span class="o">--backup-dir=</span><span class="str">"<span class="v">$PREVIOUS_FILES</span>"</span> <span class="op">\</span>
+    <span class="str">"<span class="v">$BACKUP_SOURCE</span>"</span> <span class="str">"<span class="v">$BACKUP_DEST</span>"</span> <span class="op">\</span>
+    <span class="op">&gt;</span> <span class="str">"<span class="v">$LOG_PATH</span>/backup.log"</span> <span class="op">\</span>
+    <span class="op">2&gt;</span> <span class="str">"<span class="v">$LOG_PATH</span>/backup_error.log"</span>
+
+<span class="cm"># Only if rsync succeeded, tell healthchecks.io</span>
+<span class="kw">if</span> <span class="c">[</span> <span class="v">$?</span> <span class="o">-eq</span> 0 ]<span class="op">;</span> <span class="kw">then</span>
+    <span class="c">curl</span> <span class="o">-fsS</span> <span class="o">-m</span> 10 <span class="o">--retry</span> 5 <span class="str">"<span class="v">$HEALTHCHECK_URL</span>"</span> <span class="op">&gt;</span> <span class="p">/dev/null</span>
+<span class="kw">fi</span></code></pre>
+<p><strong>Why each part is there:</strong></p>
+<ul>
+<li><code>mountpoint -q</code> is the safety check. If the drive is not mounted, <code>/mnt/backup</code> is just an empty folder on your system disk, and rsync would silently fill it. Exiting with code 1 avoids that, and also skips the healthcheck ping.</li>
+<li><code>--backup --backup-dir=...</code> moves any file that rsync would overwrite <em>or delete</em> into that day's folder under <code>previous/</code>.</li>
+<li><code>&gt; backup.log 2&gt; backup_error.log</code> sends normal output and errors to two files, so errors are easy to find.</li>
+<li>Because <code>BACKUP_SOURCE</code> has no trailing slash, the files land in <code>current/my_files/</code>. Add a <code>/</code> to copy the contents straight into <code>current/</code>.</li>
+<li>The healthcheck ping is sent only when rsync exits with 0. If no ping arrives, healthchecks.io emails you (step 6).</li>
+</ul>
+
+<h3>3. Test with a dry run</h3>
+<p><code>-n</code> lists what would be copied without copying anything. Then run the script once and look at the result.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">rsync</span> <span class="o">-avn</span> <span class="o">--delete</span> <span class="p">~/my_files</span> <span class="p">/mnt/backup/current</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">bash</span> backup.sh
+<span class="ps">└──╼ <b>$</b> </span><span class="c">ls</span> <span class="p">/mnt/backup/current</span> <span class="p">/mnt/backup/logs</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">echo</span> <span class="str">"change"</span> <span class="op">&gt;&gt;</span> <span class="p">~/my_files/one.txt</span><span class="op">;</span> <span class="c">rm</span> <span class="p">~/my_files/two.txt</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">bash</span> backup.sh
+<span class="ps">└──╼ <b>$</b> </span><span class="c">ls</span> <span class="o">-R</span> <span class="p">/mnt/backup/previous</span>               <span class="cm"># the old one.txt and two.txt are here</span></code></pre>
+<h3>4. Move the script somewhere safe</h3>
+<p>The timer runs it as root, so only root should be able to edit it.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">mv</span> backup.sh <span class="p">/usr/local/bin/backup.sh</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">chown</span> root:root <span class="p">/usr/local/bin/backup.sh</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">chmod</span> 700 <span class="p">/usr/local/bin/backup.sh</span></code></pre>
+<h3>5. Create the service and the timer</h3>
+<p>The <em>service</em> says what to run. The <em>timer</em> says when. <code>Type=oneshot</code> means "run once and exit". <code>OnCalendar=midnight</code> is every day at 00:00, and <code>Persistent=true</code> runs a missed backup at the next boot if the computer was off.</p>
+<p><code>/etc/systemd/system/backup.service</code></p>
+<pre class="term"><code><span class="sec">[Unit]</span>
+<span class="key">Description</span><span class="op">=</span>Run a daily backup
+<span class="key">After</span><span class="op">=</span>network-online.target
+<span class="key">Wants</span><span class="op">=</span>network-online.target
+
+<span class="sec">[Service]</span>
+<span class="key">Type</span><span class="op">=</span>oneshot
+<span class="key">ExecStart</span><span class="op">=</span>/usr/local/bin/backup.sh</code></pre>
+<p><code>/etc/systemd/system/backup.timer</code></p>
+<pre class="term"><code><span class="sec">[Unit]</span>
+<span class="key">Description</span><span class="op">=</span>Run daily backup timer
+
+<span class="sec">[Timer]</span>
+<span class="key">OnCalendar</span><span class="op">=</span>midnight
+<span class="key">Persistent</span><span class="op">=</span>true
+
+<span class="sec">[Install]</span>
+<span class="key">WantedBy</span><span class="op">=</span>timers.target</code></pre>
+<p>Only the timer is enabled. It starts the service by itself, because they share the name <code>backup</code>.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">systemctl</span> daemon-reload
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">systemctl</span> enable <span class="o">--now</span> backup.timer
+<span class="ps">└──╼ <b>$</b> </span><span class="c">systemctl</span> list-timers <span class="o">--all</span> <span class="op">|</span> <span class="c">grep</span> backup    <span class="cm"># shows the next run</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">systemctl</span> start backup.service          <span class="cm"># run it now to test</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">journalctl</span> <span class="o">-u</span> backup.service                 <span class="cm"># see how the last run went</span></code></pre>
+<h3>6. Get an alert when a backup is missed</h3>
+<ol>
+<li>Create a free account at <strong>healthchecks.io</strong> and add a check with a period of 1 day and a grace time of a few hours.</li>
+<li>Copy its ping URL into <code>HEALTHCHECK_URL</code> in <code>/usr/local/bin/backup.sh</code> (<code>sudo nano</code> to edit it).</li>
+<li>Test the failure path: <code>sudo umount /mnt/backup</code>, then <code>sudo systemctl start backup.service</code>. The script exits with 1, no ping is sent, and healthchecks.io emails you when the grace time ends. Mount the drive again afterwards.</li>
+</ol>
+<p>The key idea is that the alert fires when the ping <em>stops</em>. That catches failures the script cannot report itself, such as a powered-off computer.</p>
+
+<h2 id="tutorial3">Tutorial 3: nine LXC containers, from first boot to a disposable sandbox</h2>
+<p>A walkthrough of the Hack The Box Academy LXC exercise: install LXC, build and configure a container, then use it for networking, custom images, resource limits, a real service, SSH access, persistent data and finally a safe, revertible sandbox for testing malware or a vulnerable app. Every <code>lxc-*</code> command needs <code>sudo</code>.</p>
+
+<h3>1. Install LXC and create your first container</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">apt</span> update <span class="op">&amp;&amp;</span> <span class="sudo">sudo</span> <span class="c">apt</span> install lxc lxc-templates <span class="o">-y</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-create</span> <span class="o">-n</span> mycontainer <span class="o">-t</span> ubuntu
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-start</span> <span class="o">-n</span> mycontainer
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-ls</span> <span class="o">-f</span>                                  <span class="cm"># -f: state, autostart, IP</span></code></pre>
+
+<h3>2. Configure the network</h3>
+<p>Edit <code>lxc.net.0.*</code> keys to put the container on a fixed address on the default LXC bridge (<code>lxcbr0</code>).</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">vim</span> <span class="p">/var/lib/lxc/mycontainer/config</span></code></pre>
+<pre><code>lxc.net.0.type = veth
+lxc.net.0.link = lxcbr0
+lxc.net.0.flags = up
+lxc.net.0.ipv4.address = 10.0.3.50/24
+lxc.net.0.ipv4.gateway = 10.0.3.1</code></pre>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-stop</span> <span class="o">-n</span> mycontainer <span class="op">&amp;&amp;</span> <span class="sudo">sudo</span> <span class="c">lxc-start</span> <span class="o">-n</span> mycontainer
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-info</span> <span class="o">-n</span> mycontainer <span class="o">-i</span>                 <span class="cm"># confirm the new IP</span></code></pre>
+
+<h3>3. Build a custom image and launch from it</h3>
+<p>Classic LXC has no image registry like Docker Hub: you package a configured container's filesystem into a tarball, then reuse it with the <code>local</code> template.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-attach</span> <span class="o">-n</span> mycontainer <span class="o">--</span> apt update     <span class="cm"># 1. customize the container</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-stop</span> <span class="o">-n</span> mycontainer                     <span class="cm"># 2. stop it before packaging</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">tar</span> <span class="o">-czvf</span> <span class="p">~/custom-ubuntu-lxc.tar.gz</span> <span class="o">-C</span> <span class="p">/var/lib/lxc/mycontainer</span> .
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-create</span> <span class="o">-n</span> custom-container <span class="o">-t</span> local <span class="o">--</span> <span class="o">-m</span> <span class="p">~/custom-ubuntu-lxc.tar.gz</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-start</span> <span class="o">-n</span> custom-container               <span class="cm"># 3. launch from the custom image</span></code></pre>
+<p>Faster on the same host: <code>sudo lxc-copy -n mycontainer -N custom-container</code> clones a container directly, with no tarball step.</p>
+
+<h3>4. Set resource limits (CPU, memory, disk)</h3>
+<p>Check the cgroup version first, then edit <code>/var/lib/lxc/mycontainer/config</code>.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">stat</span> <span class="o">-fc</span> %T <span class="p">/sys/fs/cgroup/</span>                      <span class="cm"># "cgroup2fs" = v2, else v1</span></code></pre>
+<pre><code># cgroup v2 (Ubuntu 22.04 / 24.04)
+lxc.cgroup2.cpu.weight = 50
+lxc.cgroup2.memory.max = 512M
+
+# cgroup v1 (older kernels) — use instead of the lines above
+lxc.cgroup.cpu.shares = 512
+lxc.cgroup.memory.limit_in_bytes = 512M</code></pre>
+<p>A directory-backed container shares the host's free disk space. For a hard disk quota, back it with a fixed-size loop file instead:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-create</span> <span class="o">-n</span> limited-disk <span class="o">-t</span> ubuntu <span class="o">-B</span> loop <span class="o">--fssize</span> 2G</code></pre>
+
+<h3>5. The core lxc-* commands</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-ls</span> <span class="o">-f</span>                                   <span class="cm"># list containers, state and IP</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-info</span> <span class="o">-n</span> mycontainer                     <span class="cm"># PID, memory, CPU time</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-attach</span> <span class="o">-n</span> mycontainer                   <span class="cm"># root shell inside the container</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-stop</span> <span class="o">-r</span> <span class="o">-n</span> mycontainer                  <span class="cm"># reboot it</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-freeze</span> <span class="o">-n</span> mycontainer                    <span class="cm"># pause every process inside</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-unfreeze</span> <span class="o">-n</span> mycontainer                 <span class="cm"># resume them</span></code></pre>
+
+<h3>6. Run a specific web server version</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-attach</span> <span class="o">-n</span> mycontainer</code></pre>
+<p>Inside the container shell:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">apt</span> update
+<span class="ps">└──╼ <b>$</b> </span><span class="c">apt-cache</span> policy nginx                           <span class="cm"># list the versions available</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">apt</span> install nginx=<span class="ph">&lt;version_string&gt;</span> <span class="o">-y</span>            <span class="cm"># pin an exact version</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">systemctl</span> enable <span class="o">--now</span> nginx
+<span class="ps">└──╼ <b>$</b> </span><span class="c">exit</span></code></pre>
+<p>Verify from the host, using the container's IP from step 2:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">curl</span> <span class="o">-I</span> <span class="p">http://10.0.3.50</span></code></pre>
+
+<h3>7. Configure SSH access and connect remotely</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-attach</span> <span class="o">-n</span> mycontainer <span class="o">--</span> bash <span class="o">-c</span> 
+<span class="ps">└──╼ <b>$</b> </span><span class="c">apt</span> update <span class="op">&amp;&amp;</span> <span class="c">apt</span> install openssh-server <span class="o">-y</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">useradd</span> <span class="o">-m</span> <span class="o">-s</span> <span class="p">/bin/bash</span> htb-user
+<span class="ps">└──╼ <b>$</b> </span><span class="c">echo</span> <span class="str">'htb-user:Password123!'</span> <span class="op">|</span> <span class="c">chpasswd</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">usermod</span> <span class="o">-aG</span> sudo htb-user
+<span class="ps">└──╼ <b>$</b> </span><span class="c">systemctl</span> enable <span class="o">--now</span> ssh
+<span class="ps">└──╼ <b>$</b> </span></code></pre>
+<p>Then, from the host or another machine on the same network:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">ssh</span> htb-user@10.0.3.50</code></pre>
+<p>Change that password before using this anywhere but a disposable lab.</p>
+
+<h3>8. Make data persist beyond the container</h3>
+<p>LXC containers are already persistent by default: changes under <code>/var/lib/lxc/&lt;name&gt;/rootfs</code> survive a reboot. A <strong>bind mount</strong> goes further, sharing a folder that survives even if the container itself is deleted.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">mkdir</span> <span class="o">-p</span> <span class="p">~/lxc-shared-data</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">echo</span> <span class="str">"Persistent host file"</span> <span class="op">&gt;</span> <span class="p">~/lxc-shared-data/test.txt</span></code></pre>
+<p>Add to <code>/var/lib/lxc/mycontainer/config</code> (note there is no leading slash before <code>mnt/shared</code>, and the host username must be your own):</p>
+<pre><code>lxc.mount.entry = /home/&lt;your-user&gt;/lxc-shared-data mnt/shared none bind,create=dir 0 0</code></pre>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-stop</span> <span class="o">-n</span> mycontainer <span class="op">&amp;&amp;</span> <span class="sudo">sudo</span> <span class="c">lxc-start</span> <span class="o">-n</span> mycontainer
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-attach</span> <span class="o">-n</span> mycontainer <span class="o">--</span> cat <span class="p">/mnt/shared/test.txt</span></code></pre>
+
+<h3>9. A disposable sandbox for malware or a vulnerable app</h3>
+<p>Snapshot a clean state first, so a bad script or a working exploit can be reverted in seconds. An <strong>unprivileged</strong> container (root inside maps to a normal, non-root user on the host) limits the damage even further if something does escape.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-stop</span> <span class="o">-n</span> mycontainer
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-snapshot</span> <span class="o">-n</span> mycontainer                 <span class="cm"># save a clean snapshot</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-start</span> <span class="o">-n</span> mycontainer</code></pre>
+<p>Deploy something intentionally vulnerable to test against, such as a one-line PHP shell:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-attach</span> <span class="o">-n</span> mycontainer <span class="o">--</span> bash <span class="o">-c</span> 
+<span class="ps">└──╼ <b>$</b> </span><span class="c">apt</span> install apache2 php libapache2-mod-php <span class="o">-y</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">echo</span> <span class="str">'&lt;?php system(\$_GET[\"cmd\"]); ?&gt;'</span> <span class="op">&gt;</span> <span class="p">/var/www/html/vuln.php</span>
+<span class="ps">└──╼ <b>$</b> </span></code></pre>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">curl</span> <span class="str">"http://10.0.3.50/vuln.php?cmd=id"</span>          <span class="cm"># test the exploit from the host</span></code></pre>
+<p>When done, stop the container and roll back to the clean snapshot:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-stop</span> <span class="o">-n</span> mycontainer
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">lxc-snapshot</span> <span class="o">-n</span> mycontainer <span class="o">-r</span> snap0</code></pre>
+
+<h2 id="tutorial4">Tutorial 4: hardening labs (SELinux, AppArmor, TCP Wrappers)</h2>
+<p>Ten short labs: lock SELinux and AppArmor down to deny one file or one service to specific users, then do the same with plain IP filtering in TCP Wrappers. <strong>Snapshot the VM first</strong> &mdash; a wrong rule here can lock out a real service or user.</p>
+
+<h3>SELinux</h3>
+<h4 style="margin:14px 0 4px;font-size:.95rem;">1. Install and enable it (Debian/Ubuntu)</h4>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">apt</span> update <span class="op">&amp;&amp;</span> <span class="sudo">sudo</span> <span class="c">apt</span> install selinux-basics selinux-policy-default auditd <span class="o">-y</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">selinux-activate</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">reboot</span></code></pre>
+<p>After the reboot:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">sestatus</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">getenforce</span></code></pre>
+
+<h4 style="margin:14px 0 4px;font-size:.95rem;">2. Restrict one file to one user</h4>
+<p>Map a Linux account to a confined SELinux user, then label the file with a type that user cannot read.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">semanage</span> login <span class="o">-a</span> <span class="o">-s</span> user_u restricted_user
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">chcon</span> <span class="o">-t</span> admin_home_t <span class="p">/path/to/secret_file</span></code></pre>
+<p>Log in as <code>restricted_user</code> and confirm the read is refused:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">su</span> - restricted_user <span class="o">-c</span> <span class="str">"cat /path/to/secret_file"</span></code></pre>
+
+<h4 style="margin:14px 0 4px;font-size:.95rem;">3. Allow one user, deny others, for a service (SSH)</h4>
+<p>Combine a port or domain restriction (<code>semanage port</code>) with user mapping (<code>semanage login</code>), so only the mapped user's SELinux role can authenticate over SSH.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">semanage</span> login <span class="o">-a</span> <span class="o">-s</span> staff_u trusted_admin      <span class="cm"># a less confined role for the allowed user</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">semanage</span> login <span class="o">-a</span> <span class="o">-s</span> guest_u everyone_else       <span class="cm"># or map specific other users to guest_u</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">semanage</span> port <span class="o">-a</span> <span class="o">-t</span> ssh_port_t <span class="o">-p</span> tcp 2222       <span class="cm"># if SSH runs on a non-default port</span></code></pre>
+
+<h4 style="margin:14px 0 4px;font-size:.95rem;">4. Deny a user or group any service</h4>
+<p>Map the target to the strictly confined <code>guest_u</code> role, which blocks network access and running services outright.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">semanage</span> login <span class="o">-a</span> <span class="o">-s</span> guest_u target_user
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">semanage</span> login <span class="o">-a</span> <span class="o">-s</span> guest_u %target_group</code></pre>
+
+<h3>AppArmor</h3>
+<h4 style="margin:14px 0 4px;font-size:.95rem;">5. Prevent access to a specific file</h4>
+<p>Add a deny rule to a profile in <code>/etc/apparmor.d/</code> (for example the profile for a shell or the application that would open the file), then reload it.</p>
+<pre><code>deny /path/to/secret_file rwklx,</code></pre>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">apparmor_parser</span> <span class="o">-r</span> <span class="p">/etc/apparmor.d/</span><span class="ph">&lt;profile_name&gt;</span></code></pre>
+
+<h4 style="margin:14px 0 4px;font-size:.95rem;">6. Allow one user, deny others, for a service</h4>
+<p>Use <code>pam_apparmor</code> to put the allowed user into a permissive "hat" (sub-profile), and every other user into a restrictive hat that denies network and socket access for that service's binary.</p>
+<pre><code># in /etc/pam.d/&lt;service&gt;
+session optional pam_apparmor.so order=user,default
+# default hat (everyone else): deny network,
+# a named hat for the allowed user: no network restriction</code></pre>
+
+<h4 style="margin:14px 0 4px;font-size:.95rem;">7. Deny a specific user or group for a service</h4>
+<p>Configure <code>pam_apparmor</code> in <code>/etc/pam.d/&lt;service&gt;</code> to transition that user or group into a restrictive hat that explicitly denies execution or network capability.</p>
+<pre><code>deny network,
+deny /usr/sbin/&lt;service-binary&gt; x,</code></pre>
+
+<h3>TCP Wrappers</h3>
+<p><code>/etc/hosts.allow</code> is checked first; if nothing matches, <code>/etc/hosts.deny</code> is checked next. Only services compiled with <code>libwrap</code> (such as the classic <code>sshd</code> on many distros) honour these files.</p>
+
+<h4 style="margin:14px 0 4px;font-size:.95rem;">8. Allow a service from one IP</h4>
+<pre><code># /etc/hosts.allow
+sshd: 192.168.1.50</code></pre>
+
+<h4 style="margin:14px 0 4px;font-size:.95rem;">9. Deny a service from one IP</h4>
+<pre><code># /etc/hosts.deny
+sshd: 192.168.1.100</code></pre>
+
+<h4 style="margin:14px 0 4px;font-size:.95rem;">10. Allow a service from a whole IP range</h4>
+<pre><code># /etc/hosts.allow
+sshd: 192.168.1.0/255.255.255.0</code></pre>
+<p>Or, allow one subnet by wildcard and deny everyone else:</p>
+<pre><code># /etc/hosts.allow
+sshd: 192.168.1.
+# /etc/hosts.deny
+sshd: ALL</code></pre>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">service</span> ssh restart          <span class="cm"># or: sudo systemctl restart ssh</span></code></pre>
+<p>TCP Wrappers need no restart of the service itself to take effect on new connections, but restarting is a safe way to confirm the service is otherwise healthy after an edit.</p>
+
+<h2 id="tutorial5">Tutorial 5: a TigerVNC desktop, tunneled over SSH</h2>
+<p>Set up a graphical desktop on a headless Linux server with TigerVNC and XFCE4, then connect to it through an encrypted SSH tunnel instead of exposing VNC's own weaker authentication to the network directly.</p>
+
+<h3>1. Install TigerVNC and XFCE4, and set a password</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">apt</span> install xfce4 xfce4-goodies tigervnc-standalone-server <span class="o">-y</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">vncpasswd</span></code></pre>
+<p>It asks for the connection password twice, then whether to also set a read-only password (answer <code>n</code> unless you want one).</p>
+
+<h3>2. Write the startup script and the session config</h3>
+<p>Installing TigerVNC creates a hidden <code>~/.vnc</code> folder. Add two files inside it.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">touch</span> <span class="p">~/.vnc/xstartup</span> <span class="p">~/.vnc/config</span></code></pre>
+<pre><code>#!/bin/bash
+unset SESSION_MANAGER
+unset DBUS_SESSION_BUS_ADDRESS
+/usr/bin/startxfce4
+[ -x /etc/vnc/xstartup ] && exec /etc/vnc/xstartup
+[ -r $HOME/.Xresources ] && xrdb $HOME/.Xresources
+x-window-manager &amp;</code></pre>
+<p>Write that into <code>~/.vnc/xstartup</code>, and this into <code>~/.vnc/config</code>:</p>
+<pre><code>geometry=1920x1080
+dpi=96</code></pre>
+<p>Then make the startup script executable, which the VNC service requires:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">chmod</span> +x <span class="p">~/.vnc/xstartup</span></code></pre>
+
+<h3>3. Start the VNC server</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">vncserver</span></code></pre>
+<p>This opens a new session (for example <code>:1</code>) and reports its log file. Confirm it is running and see its port:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">vncserver</span> <span class="o">-list</span></code></pre>
+<p>Display <code>:1</code> maps to TCP port <strong>5901</strong>; <code>:2</code> would be 5902, and so on.</p>
+
+<h3>4. Tunnel the connection over SSH</h3>
+<p>VNC's own encryption is weaker than SSH's, so tunnel it instead of connecting directly. Run this <strong>from your own machine</strong>, not the server:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">ssh</span> <span class="o">-L</span> 5901:127.0.0.1:5901 <span class="o">-N</span> <span class="o">-f</span> <span class="o">-l</span> <span class="ph">&lt;user&gt;</span> <span class="ph">&lt;server-ip&gt;</span></code></pre>
+<p><code>-L</code> forwards local port 5901 to port 5901 on the server (as seen from the server itself, hence <code>127.0.0.1</code>). <code>-N</code> means run no remote command, just forward the port; <code>-f</code> sends the SSH process to the background once connected.</p>
+
+<h3>5. Connect through the tunnel</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">xtightvncviewer</span> localhost:5901</code></pre>
+<p>The viewer connects to the local end of the tunnel, SSH carries it to the server encrypted, and the VNC password (not your SSH password) authenticates the session itself.</p>
+
+<h3>6. Clean up when done</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">vncserver</span> <span class="o">-kill</span> :1</code></pre>
+<p>Also stop the SSH tunnel: find it with <code>ps aux | grep "ssh -L"</code> and end it with <code>kill &lt;PID&gt;</code>, since <code>-f</code> left it running in the background.</p>
+
+<h2 id="tutorial6">Tutorial 6: a real case &mdash; fixing a stuck installer on a headless server</h2>
+<p><strong>The situation:</strong> a colleague in another office reports that a vendor's monitoring agent will not install on <code>app-srv01</code>, an Ubuntu server with no monitor or desktop environment. Its installer is a graphical wizard with no silent/CLI mode. You only have SSH access to the box, from home, over the internet. You need to see and click through that installer's windows yourself.</p>
+<p>Two tools from this sheet solve this, for two different needs: <strong>X11 forwarding</strong> to quickly run just that one window, or a full <strong>VNC desktop</strong> if the installer needs several windows, drag-and-drop, or you expect to be in and out of the GUI for a while. This walkthrough tries the light option first and falls back to the heavier one.</p>
+
+<h3>1. Confirm X11 forwarding is possible</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">ssh</span> ops@app-srv01.internal
+<span class="ps">└──╼ <b>$</b> </span><span class="c">grep</span> X11Forwarding <span class="p">/etc/ssh/sshd_config</span></code></pre>
+<p><code>X11Forwarding yes</code> is there, so a single window can be forwarded without installing anything extra.</p>
+
+<h3>2. Try the light option: forward just the installer</h3>
+<p>Log out of the plain SSH session and reconnect with <code>-X</code>, then run the installer directly.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">exit</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">ssh</span> <span class="o">-X</span> ops@app-srv01.internal
+<span class="ps">└──╼ <b>$</b> </span><span class="c">/opt/vendor/install.sh</span></code></pre>
+<p>The installer's first window appears on your own screen, rendered locally by your machine, with every click sent back over the encrypted SSH connection. For a one-window license-agreement dialog, this would already be enough.</p>
+
+<h3>3. Recognize when X11 forwarding is not enough</h3>
+<p>This installer opens a second configuration window alongside the first, and expects you to drag a license file from one onto the other. Juggling two independently forwarded windows that do not know about each other is unreliable. This is the point to switch to a full desktop instead, so both windows share one real session.</p>
+
+<h3>4. Set up a full desktop on the server</h3>
+<p>Still connected over plain SSH (no <code>-X</code> needed for this part):</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">apt</span> install xfce4 xfce4-goodies tigervnc-standalone-server <span class="o">-y</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">vncpasswd</span></code></pre>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">touch</span> <span class="p">~/.vnc/xstartup</span></code></pre>
+<pre><code>#!/bin/bash
+unset SESSION_MANAGER
+unset DBUS_SESSION_BUS_ADDRESS
+/usr/bin/startxfce4</code></pre>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">chmod</span> +x <span class="p">~/.vnc/xstartup</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">vncserver</span></code></pre>
+<p>This opens display <code>:1</code>, on port 5901, as covered in Tutorial 5.</p>
+
+<h3>5. Tunnel to it from home, without exposing VNC to the internet</h3>
+<p>The server's firewall has no port 5901 rule, and it should stay that way. Run this on your own machine:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">ssh</span> <span class="o">-L</span> 5901:127.0.0.1:5901 <span class="o">-N</span> <span class="o">-f</span> <span class="o">-l</span> ops app-srv01.internal</code></pre>
+<p>Traffic now reaches 5901 only through the existing SSH connection, never directly from the internet.</p>
+
+<h3>6. Connect and finish the install</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">xtightvncviewer</span> localhost:5901</code></pre>
+<p>A full XFCE desktop opens. Drag the license file between the installer's two windows as needed, and finish the wizard exactly as if sitting at the server.</p>
+
+<h3>7. Confirm the result and clean up</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">systemctl</span> status vendor-agent</code></pre>
+<p>With the service confirmed running, close the remote desktop down so nothing is left listening:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">vncserver</span> <span class="o">-kill</span> :1</code></pre>
+<p>Then, back on your own machine, find and stop the backgrounded tunnel:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">ps</span> aux <span class="op">|</span> <span class="c">grep</span> <span class="str">"ssh -L"</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="c">kill</span> <span class="ph">&lt;PID&gt;</span></code></pre>
+<p><strong>Why this order mattered:</strong> starting with <code>ssh -X</code> cost nothing to try and would have been enough for a simpler installer; moving to VNC only once that proved insufficient avoided opening a full desktop session, a password and a port for a job that might not have needed one. Tunneling VNC through SSH rather than exposing port 5901 kept the weaker VNC authentication off the open internet entirely.</p>
+
+<h2 id="tutorial7">Tutorial 7: an iptables lab, 10 tasks</h2>
+<p>Ten small, self-contained exercises that cover the core of <code>iptables</code>: blocking and allowing by port, by source IP, and by protocol; custom chains; deleting rules; and listing them clearly. Each builds on the filter table's default chains.</p>
+
+<h3>1. Start a web server on 8080, then block it</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="c">python3</span> <span class="o">-m</span> http.server 8080 
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-A</span> INPUT <span class="o">-p</span> tcp <span class="o">--dport</span> 8080 <span class="o">-j</span> DROP
+<span class="ps">└──╼ <b>$</b> </span><span class="c">curl</span> <span class="p">http://127.0.0.1:8080</span>          <span class="cm"># hangs: DROP gives no response at all</span></code></pre>
+
+<h3>2. Allow that traffic again</h3>
+<p>Either remove the <code>DROP</code> rule and append an <code>ACCEPT</code> one, or replace it directly by line number.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-D</span> INPUT <span class="o">-p</span> tcp <span class="o">--dport</span> 8080 <span class="o">-j</span> DROP
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-A</span> INPUT <span class="o">-p</span> tcp <span class="o">--dport</span> 8080 <span class="o">-j</span> ACCEPT</code></pre>
+<p>Or, in one step, if it is rule 1:</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-R</span> INPUT 1 <span class="o">-p</span> tcp <span class="o">--dport</span> 8080 <span class="o">-j</span> ACCEPT</code></pre>
+
+<h3>3. Block traffic from one IP address</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-A</span> INPUT <span class="o">-s</span> <span class="ph">&lt;ip-address&gt;</span> <span class="o">-j</span> DROP</code></pre>
+
+<h3>4. Allow traffic from one IP address</h3>
+<p>If a broader <code>DROP</code> rule already exists further up the chain, insert this one above it with <code>-I</code> so it is evaluated first; otherwise <code>-A</code> is enough.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-I</span> INPUT 1 <span class="o">-s</span> <span class="ph">&lt;ip-address&gt;</span> <span class="o">-j</span> ACCEPT</code></pre>
+
+<h3>5. Block traffic by protocol</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-A</span> INPUT <span class="o">-p</span> icmp <span class="o">-j</span> DROP      <span class="cm"># e.g. stop the host responding to ping</span></code></pre>
+
+<h3>6. Allow traffic by protocol</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-A</span> INPUT <span class="o">-p</span> udp <span class="o">-j</span> ACCEPT</code></pre>
+
+<h3>7. Create a new chain</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-N</span> CUSTOM_CHAIN</code></pre>
+
+<h3>8. Send matching traffic into that chain</h3>
+<p>A custom chain only runs if something jumps into it from a built-in one.</p>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-A</span> INPUT <span class="o">-p</span> tcp <span class="o">--dport</span> 80 <span class="o">-j</span> CUSTOM_CHAIN
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-A</span> CUSTOM_CHAIN <span class="o">-j</span> LOG <span class="o">--log-prefix</span> <span class="str">"web-hit: "</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-A</span> CUSTOM_CHAIN <span class="o">-j</span> ACCEPT</code></pre>
+
+<h3>9. Delete a rule</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-D</span> INPUT <span class="o">-p</span> tcp <span class="o">--dport</span> 8080 <span class="o">-j</span> ACCEPT     <span class="cm"># by its exact definition</span>
+<span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-D</span> INPUT 1                                 <span class="cm"># or by line number</span></code></pre>
+
+<h3>10. List the current rules clearly</h3>
+<pre class="term"><code><span class="ps">└──╼ <b>$</b> </span><span class="sudo">sudo</span> <span class="c">iptables</span> <span class="o">-L</span> <span class="o">-v</span> <span class="o">-n</span> <span class="o">--line-numbers</span></code></pre>
+<p><code>-v</code> shows packet and byte counters per rule (useful for spotting which rule is actually firing), <code>-n</code> keeps it fast by skipping reverse-DNS lookups, and <code>--line-numbers</code> gives the index each rule needs for <code>-D</code> or <code>-R</code>.</p>
+
+<p>Need more detail on a command? Run <code>man &lt;command&gt;</code>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investigating a File</title>
+<style>
+  body { font: 15px/1.5 "Segoe UI", system-ui, sans-serif; max-width: 780px; margin: 0 auto; padding: 28px 20px; color: #1b2733; background: #fff; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  h1::after { content: ""; display: block; width: 84px; height: 4px; margin-top: 8px; border-radius: 2px; background: linear-gradient(90deg, #40cdc4, #7d7de1); }
+  h2 { font-size: 17px; margin: 22px 0 6px; }
+  p { margin: 6px 0; }
+  code { font-family: Consolas, monospace; background: #eef2f6; padding: 1px 4px; border-radius: 3px; }
+  pre { background: #08121c; color: #e6edf3; padding: 10px 14px; border-radius: 6px; overflow-x: auto; font-size: 13px; margin: 8px 0; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  th, td { border: 1px solid #d5dde5; padding: 4px 10px; text-align: left; }
+  th { background: #eef2f6; }
+  @media print {
+    body { font-size: 11px; line-height: 1.35; padding: 0; }
+    h2 { font-size: 13px; margin: 10px 0 3px; }
+    pre, table { font-size: 10px; margin: 4px 0; }
+    pre { padding: 6px 10px; white-space: pre-wrap; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    th, td { padding: 2px 8px; }
+    @page { size: A4; margin: 12mm; }
+  }
+</style>
+</head>
+<body>
+<h1>Investigating a File: a Short Command Chain</h1>
+<p>Go from the outside in: <strong>identify → read → describe → dig</strong>. Work on a copy (<code>cp mystery.bin work.bin</code>), and never execute an unknown file.</p>
+
+<h2>1. Identify the type: the first bytes</h2>
+<p>A file's extension can lie. Its first bytes (the <strong>magic number</strong>) are a much better clue.</p>
+<pre><code>xxd -l 16 work.bin     # show the first 16 bytes
+file work.bin          # let Linux name the type from its content</code></pre>
+<table>
+  <tr><th>First bytes (hex)</th><th>As text</th><th>Type</th></tr>
+  <tr><td><code>89 50 4E 47 0D 0A 1A 0A</code></td><td><code>.PNG....</code></td><td>PNG image</td></tr>
+  <tr><td><code>FF D8 FF</code></td><td><code>...</code></td><td>JPEG image</td></tr>
+  <tr><td><code>47 49 46 38</code></td><td><code>GIF8</code></td><td>GIF image</td></tr>
+  <tr><td><code>25 50 44 46</code></td><td><code>%PDF</code></td><td>PDF document</td></tr>
+  <tr><td><code>50 4B 03 04</code></td><td><code>PK..</code></td><td>ZIP (also DOCX, APK)</td></tr>
+  <tr><td><code>7F 45 4C 46</code></td><td><code>.ELF</code></td><td>Linux executable</td></tr>
+  <tr><td><code>4D 5A</code></td><td><code>MZ</code></td><td>Windows executable</td></tr>
+</table>
+
+<h2>2. Repair the header if needed: hexedit</h2>
+<p>If <code>file</code> only says <code>data</code> but the rest looks like a known format, the header may be damaged.</p>
+<pre><code>hexedit work.bin       # type over the bytes; Ctrl+X saves, Ctrl+C quits without saving
+file work.bin          # check again</code></pre>
+
+<h2>3. Read the text inside: strings</h2>
+<pre><code>strings -n 8 work.bin | less                          # text of 8+ characters
+strings work.bin | grep -iE "flag|pass|key|http"      # search for leads
+strings -e l work.bin                                 # UTF-16 text (common on Windows)</code></pre>
+
+<h2>4. Read the metadata: exiftool</h2>
+<pre><code>exiftool -a -u -g1 work.bin    # author, dates, software, GPS, comments</code></pre>
+
+<h2>5. Find hidden files: binwalk</h2>
+<pre><code>binwalk work.bin       # list embedded files and their offsets
+binwalk -e work.bin    # extract them into a new folder</code></pre>
+<p>If extraction fails, carve by hand with the offset binwalk printed (decimal):</p>
+<pre><code>dd if=work.bin of=hidden.zip bs=1 skip=OFFSET</code></pre>
+<p>Then <strong>start again at step 1</strong> on every file you extract.</p>
+
+<h2>The chain at a glance</h2>
+<pre><code>xxd -l 16 work.bin &amp;&amp; file work.bin &amp;&amp; strings -n 8 work.bin | head -40 &amp;&amp; exiftool work.bin &amp;&amp; binwalk work.bin</code></pre>
+<p><code>hexedit</code> is left out because it is interactive: use it only when step 1 shows something wrong.</p>
+</body>
+</html>
