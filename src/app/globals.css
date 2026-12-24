@@ -94,6 +94,11 @@ section[id] {
 
 /* ---------- Cards ---------- */
 .card {
+  --glow: 59, 130, 246; /* default, overridden by data-glow */
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  isolation: isolate;
   background: var(--card);
   border: 1px solid var(--card-border);
   border-radius: 0.75rem;
@@ -103,12 +108,39 @@ section[id] {
     box-shadow 0.25s ease;
 }
 
+/* blue, sky blue, purple, pink, red */
+.card[data-glow="0"] { --glow: 59, 130, 246; }
+.card[data-glow="1"] { --glow: 56, 189, 248; }
+.card[data-glow="2"] { --glow: 168, 85, 247; }
+.card[data-glow="3"] { --glow: 236, 72, 153; }
+.card[data-glow="4"] { --glow: 239, 68, 68; }
+
+/* translucent spotlight that follows the cursor */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    circle 280px at var(--mx) var(--my),
+    rgba(var(--glow), 0.32),
+    rgba(var(--glow), 0.1) 45%,
+    transparent 75%
+  );
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
 .card:hover {
   transform: translateY(-3px);
-  border-color: rgba(63, 214, 208, 0.55);
-  box-shadow:
-    0 12px 36px rgba(46, 196, 201, 0.14),
-    0 0 40px rgba(228, 124, 240, 0.1);
+  border-color: rgba(var(--glow), 0.6);
+  box-shadow: 0 12px 36px rgba(var(--glow), 0.18);
 }
 
 .btn {

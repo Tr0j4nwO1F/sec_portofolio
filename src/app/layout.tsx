@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "./smooth-scroll";
+import CardSpotlight from "./card-spotlight";
 import SmokeBackground from "./smoke-background";
 
 const inter = Inter({
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-background">
         <SmoothScroll />
+        <CardSpotlight />
         <SmokeBackground />
         {children}
       </body>
