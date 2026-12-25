@@ -31,8 +31,8 @@ const CERTIFICATIONS = [
 ];
 
 const CERTIFICATES = [
-  { name: "Pre Security", provider: "TryHackMe", icon: "/presecurity.png", href: "#" },
-  { name: "Cyber Security 101", provider: "TryHackMe", icon: "/cybersec101.webp", href: "#" },
+  { name: "Pre Security", provider: "TryHackMe", icon: "/presecurity.png", date: "10 October 2026", href: "#" },
+  { name: "Cyber Security 101", provider: "TryHackMe", icon: "/cybersec101.webp", date: "26 October 2026", href: "#" },
 ];
 
 const NAV = [
@@ -179,7 +179,7 @@ export default function Home() {
         {/* Write Ups */}
         <section id="writeups">
           <Reveal>
-            <SectionTitle>Write Ups</SectionTitle>
+            <SectionTitle>Recent Write Ups</SectionTitle>
           </Reveal>
           <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {WRITEUPS.map((item, i) => (
@@ -189,7 +189,7 @@ export default function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-glow={(i + 2) % 5}
-                  className="card flex h-full items-start gap-4 p-5"
+                  className="card flex h-full items-center gap-4 p-5"
                 >
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-card-border bg-black/60 font-mono text-xs font-bold text-link">
                     {item.tag}
@@ -212,7 +212,7 @@ export default function Home() {
           <Reveal>
             <SectionTitle>Certificates</SectionTitle>
           </Reveal>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {CERTIFICATES.map((cert, i) => (
               <Reveal key={cert.name} delay={i * 100} className="h-full">
                 <div data-glow={i % 5} className="card flex h-full items-center gap-4 p-5">
@@ -228,11 +228,14 @@ export default function Home() {
                   <div className="flex min-w-0 flex-col">
                     <h3 className="text-lg font-bold">{cert.name}</h3>
                     <span className="text-sm text-muted">{cert.provider}</span>
+                    <span className="mt-1 text-xs text-muted-2">
+                      Earned {cert.date}
+                    </span>
                     <a
                       href={cert.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 text-sm font-medium text-link hover:underline"
+                      className="mt-1.5 text-sm font-medium text-link hover:underline"
                     >
                       View Certificate →
                     </a>
