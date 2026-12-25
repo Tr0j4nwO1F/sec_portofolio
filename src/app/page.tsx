@@ -148,7 +148,8 @@ export default function Home() {
               href="https://github.com/Tr0j4nwO1F"
               target="_blank"
               rel="noopener noreferrer"
-              data-glow="0"
+              suppressHydrationWarning
+                  data-glow="0"
               className="card flex h-full flex-col items-center gap-4 px-6 py-6 text-center"
             >
               <GithubIcon />
@@ -164,7 +165,8 @@ export default function Home() {
               href="https://x.com/tr0jan_w01f"
               target="_blank"
               rel="noopener noreferrer"
-              data-glow="1"
+              suppressHydrationWarning
+                  data-glow="1"
               className="card flex h-full flex-col items-center gap-4 px-6 py-6 text-center"
             >
               <XIcon />
@@ -188,6 +190,7 @@ export default function Home() {
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  suppressHydrationWarning
                   data-glow={(i + 2) % 5}
                   className="card flex h-full items-center gap-4 p-5"
                 >
@@ -215,7 +218,8 @@ export default function Home() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {CERTIFICATES.map((cert, i) => (
               <Reveal key={cert.name} delay={i * 100} className="h-full">
-                <div data-glow={i % 5} className="card flex h-full flex-col gap-4 p-5">
+                <div suppressHydrationWarning
+                  data-glow={i % 5} className="card flex h-full flex-col gap-4 p-5">
                   <h3 className="text-center text-lg font-bold">{cert.name}</h3>
                   <div className="flex items-center justify-center gap-4">
                     <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-black/40">
@@ -256,7 +260,8 @@ export default function Home() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {CERTIFICATIONS.map((cert, i) => (
               <Reveal key={cert.name} delay={i * 100} className="h-full">
-                <div data-glow={(i + 2) % 5} className="card flex h-full items-center justify-between gap-4 p-5">
+                <div suppressHydrationWarning
+                  data-glow={(i + 2) % 5} className="card flex h-full items-center justify-between gap-4 p-5">
                   <div className="flex flex-col">
                     <h3 className="text-lg font-bold">{cert.name}</h3>
                     <span className="text-sm text-muted">{cert.provider}</span>
