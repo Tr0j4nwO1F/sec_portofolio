@@ -93,6 +93,12 @@ section[id] {
 }
 
 /* ---------- Cards ---------- */
+@property --glow-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 60px;
+}
+
 .card {
   --glow: 59, 130, 246; /* default, overridden by data-glow */
   --mx: 50%;
@@ -102,10 +108,11 @@ section[id] {
   background: var(--card);
   border: 1px solid var(--card-border);
   border-radius: 0.75rem;
+  /* leaving the card: slow, eased fade back to rest */
   transition:
-    transform 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.9s ease,
+    box-shadow 0.9s ease;
 }
 
 /* blue, sky blue, purple, pink, red */
@@ -124,9 +131,13 @@ section[id] {
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  --glow-r: 60px;
+  /* leaving: glow shrinks back and fades out slowly */
+  transition:
+    opacity 1.1s ease,
+    --glow-r 1.1s cubic-bezier(0.22, 1, 0.36, 1);
   background: radial-gradient(
-    circle 280px at var(--mx) var(--my),
+    circle var(--glow-r) at var(--mx) var(--my),
     rgba(var(--glow), 0.32),
     rgba(var(--glow), 0.1) 45%,
     transparent 75%
@@ -135,9 +146,15 @@ section[id] {
 
 .card:hover::before {
   opacity: 1;
+  --glow-r: 280px;
+  /* entering: quick */
+  transition:
+    opacity 0.15s ease,
+    --glow-r 0.45s ease-out;
 }
 
 .card:hover {
+  transition-duration: 0.25s;
   transform: translateY(-3px);
   border-color: rgba(var(--glow), 0.6);
   box-shadow: 0 12px 36px rgba(var(--glow), 0.18);
