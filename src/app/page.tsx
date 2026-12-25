@@ -93,7 +93,7 @@ export default function Home() {
               className="rounded-full ring-1 ring-link/40"
             />
             <span className="hidden text-xs font-medium tracking-wide text-muted md:block">
-              SEC1 | CJCA | Full-Stack Developer
+              Software Engineer | Security Researcher | SEC1 | CJCA
             </span>
           </a>
           <nav className="flex gap-4 text-sm sm:gap-8">
@@ -130,7 +130,10 @@ export default function Home() {
                 Always be curious ...
               </span>
             </p>
-            <p className="mt-5 text-lg leading-relaxed text-muted">
+            <p className="mt-3 font-mono text-sm tracking-wide text-muted-2">
+              Software Engineer · Security Researcher
+            </p>
+            <p className="mt-4 text-lg leading-relaxed text-muted">
               Welcome to my corner of the web — write-ups, labs and notes on
               offensive and defensive security.{" "}
               <span className="text-link">Let&apos;s keep the internet safe</span>
@@ -158,7 +161,7 @@ export default function Home() {
           <Divider />
           <Reveal delay={120}>
             <a
-              href="https://twitter.com/Tr0j4nwO1F"
+              href="https://x.com/tr0jan_w01f"
               target="_blank"
               rel="noopener noreferrer"
               data-glow="1"
