@@ -215,30 +215,32 @@ export default function Home() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {CERTIFICATES.map((cert, i) => (
               <Reveal key={cert.name} delay={i * 100} className="h-full">
-                <div data-glow={i % 5} className="card flex h-full items-center gap-4 p-5">
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-black/40">
-                    <Image
-                      src={cert.icon}
-                      alt={cert.name}
-                      width={56}
-                      height={56}
-                      className="h-full w-full object-cover"
-                    />
-                  </span>
-                  <div className="flex min-w-0 flex-col">
-                    <h3 className="text-lg font-bold">{cert.name}</h3>
-                    <span className="text-sm text-muted">{cert.provider}</span>
-                    <span className="mt-1 text-xs text-muted-2">
-                      Earned {cert.date}
+                <div data-glow={i % 5} className="card flex h-full flex-col gap-4 p-5">
+                  <h3 className="text-center text-lg font-bold">{cert.name}</h3>
+                  <div className="flex items-center justify-center gap-4">
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-black/40">
+                      <Image
+                        src={cert.icon}
+                        alt={cert.name}
+                        width={56}
+                        height={56}
+                        className="h-full w-full object-cover"
+                      />
                     </span>
-                    <a
-                      href={cert.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1.5 text-sm font-medium text-link hover:underline"
-                    >
-                      View Certificate →
-                    </a>
+                    <div className="flex min-w-0 flex-col">
+                      <span className="text-sm text-muted">{cert.provider}</span>
+                      <span className="mt-1 text-xs text-muted-2">
+                        Earned {cert.date}
+                      </span>
+                      <a
+                        href={cert.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1.5 text-sm font-medium text-link hover:underline"
+                      >
+                        View Certificate →
+                      </a>
+                    </div>
                   </div>
                 </div>
               </Reveal>
