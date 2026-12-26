@@ -54,6 +54,12 @@ section[id] {
     var(--background);
 }
 
+/* soften the smoke so the content stands out; scale hides the blurred edges */
+.site-bg canvas {
+  filter: blur(10px);
+  transform: scale(1.02);
+}
+
 /* ---------- Glass navbar ---------- */
 .nav-glass {
   background: rgba(14, 26, 40, 0.55);
