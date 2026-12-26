@@ -1,29 +1,10 @@
 import Image from "next/image";
+import Link from "next/link";
 import Reveal from "./reveal";
-
-const WRITEUPS = [
-  {
-    tag: "CVE",
-    title: "Privilege Escalation: a sudo Chroot Flaw (CVE-2025-32463)",
-    description:
-      "A step-by-step walkthrough of a sudo chroot path-resolution flaw used to escalate from a low-priv shell to root.",
-    href: "/writeups/escalation.html",
-  },
-  {
-    tag: "DFIR",
-    title: "File Investigation: reading a file without trusting its name",
-    description:
-      "Chaining xxd, strings, exiftool and binwalk to identify and carve a mystery file from its magic bytes.",
-    href: "/writeups/File-Investigation.html",
-  },
-  {
-    tag: "LNX",
-    title: "The Linux Cheat Sheet",
-    description:
-      "A living reference: networking, log triage, backups, containers, firewalls, hardening, and remote access — with runnable tutorials.",
-    href: "/writeups/linux-cheat-sheet.html",
-  },
-];
+import SectionTitle from "./section-title";
+import SiteNav from "./site-nav";
+import WriteupCard from "./writeup-card";
+import { WRITEUPS } from "./writeups-data";
 
 const CERTIFICATIONS = [
   { name: "SEC1", provider: "TryHackMe", status: "In progress" },
@@ -33,13 +14,6 @@ const CERTIFICATIONS = [
 const CERTIFICATES = [
   { name: "Pre Security", provider: "TryHackMe", icon: "/presecurity.png", date: "10 October 2026", href: "#" },
   { name: "Cyber Security 101", provider: "TryHackMe", icon: "/cybersec101.webp", date: "26 October 2026", href: "#" },
-];
-
-const NAV = [
-  { label: "Home", href: "#home" },
-  { label: "Write Ups", href: "#writeups" },
-  { label: "Certificates", href: "#certificates" },
-  { label: "Certifications", href: "#certifications" },
 ];
 
 function GithubIcon() {
@@ -71,40 +45,10 @@ function Divider() {
   );
 }
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <h2 className="text-3xl font-bold tracking-tight sm:text-[2rem]">
-      {children}
-    </h2>
-  );
-}
-
 export default function Home() {
   return (
     <div id="home" className="flex min-h-screen flex-col text-foreground">
-      <header className="sticky top-4 z-50 mx-auto w-full max-w-6xl px-4">
-        <div className="nav-glass flex items-center justify-between rounded-xl px-5 py-3 sm:px-8">
-          <a href="#home" className="flex items-center gap-3">
-            <Image
-              src="/profile.jpeg"
-              alt="Tr0j4nW01F"
-              width={44}
-              height={44}
-              className="rounded-full ring-1 ring-link/40"
-            />
-            <span className="hidden text-xs font-medium tracking-wide text-muted md:block">
-              Software Engineer | Security Researcher | SEC1 | CJCA
-            </span>
-          </a>
-          <nav className="flex gap-4 text-sm sm:gap-8">
-            {NAV.map((item) => (
-              <a key={item.href} href={item.href} className="nav-link">
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </div>
-      </header>
+      <SiteNav page="home" />
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-24 px-4 pb-28 pt-16 sm:px-6">
         {/* Hero */}
@@ -186,28 +130,18 @@ export default function Home() {
           <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {WRITEUPS.map((item, i) => (
               <Reveal key={item.href} delay={i * 100} className="h-full">
-                <a
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  suppressHydrationWarning
-                  data-glow={(i + 2) % 5}
-                  className="card flex h-full items-center gap-4 p-5"
-                >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-card-border bg-black/60 font-mono text-xs font-bold text-link">
-                    {item.tag}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-xs text-muted">Tr0j4nW01F</p>
-                    <h3 className="mt-0.5 text-lg font-bold leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-muted">{item.description}</p>
-                  </div>
-                </a>
+                <WriteupCard item={item} glow={i + 2} />
               </Reveal>
             ))}
           </div>
+          <Reveal className="mt-6">
+            <Link
+              href="/writeups"
+              className="text-sm font-medium text-link hover:underline"
+            >
+              View all write ups →
+            </Link>
+          </Reveal>
         </section>
 
         {/* Certificates */}
