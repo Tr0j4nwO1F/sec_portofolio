@@ -32,7 +32,7 @@ export default function WriteUpsPage() {
                 <SectionTitle>{section.title}</SectionTitle>
               </Reveal>
               {items.length ? (
-                <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-6 flex flex-col gap-4">
                   {items.map((item, i) => (
                     <Reveal key={item.href} delay={i * 100} className="h-full">
                       <WriteupCard item={item} glow={i + 2} />
