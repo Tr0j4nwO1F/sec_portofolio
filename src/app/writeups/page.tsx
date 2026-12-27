@@ -24,6 +24,14 @@ export default function WriteUpsPage() {
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-4 pb-28 pt-16 sm:px-6">
         <h1 className="sr-only">Write Ups</h1>
 
+        <Reveal>
+          <p className="mx-auto -mb-8 max-w-2xl text-center text-base leading-relaxed text-muted">
+            These are some small tutorials, notes and cheat sheets from my
+            learning and research journey, to help you prepare for practical
+            certifications or sharpen your skills!
+          </p>
+        </Reveal>
+
         {SECTIONS.map((section) => {
           const items = WRITEUPS.filter((w) => w.category === section.category);
           return (
