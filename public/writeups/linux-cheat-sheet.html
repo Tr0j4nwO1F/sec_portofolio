@@ -5,37 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linux cheat sheet</title>
 <style>
-:root { --bg:#fff; --text:#1b2430; --muted:#566174; --accent:#0b6e75; --line:#dde3ea; --code:#eef3f6; }
-@media (prefers-color-scheme: dark) { :root { --bg:#151b23; --text:#e6ebf2; --muted:#a7b2c2; --accent:#6fd0d6; --line:#2c3643; --code:#202a35; } }
+:root { --bg:#fff; --text:#111a24; --muted:#3d4858; --accent:#075e64; --line:#c5cfda; --code:#e6edf3; --code-text:#0a4a50; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0a111a; --text:#f4f8fc; --muted:#c8d3df; --accent:#66e3e9; --line:#3b4a5c; --code:#1c2938; --code-text:#bff4f6; } }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
 main { max-width:1180px; margin:auto; padding:32px 20px 48px; }
 h1 { margin:0; font-size:2rem; }
 header p, dd { color:var(--muted); }
 header p { margin:4px 0 16px; }
 nav { display:flex; flex-wrap:wrap; gap:4px 16px; }
 a { color:var(--accent); }
-h2 { margin:32px 0 4px; font-size:1.15rem; color:var(--accent); border-bottom:2px solid var(--accent); padding-bottom:4px; }
+h2 { margin:40px 0 8px; font-size:1.3rem; color:var(--accent); border-bottom:2px solid var(--accent); padding-bottom:4px; }
 dl { margin:0; }
 dl div { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:4px 20px; padding:8px 0; border-bottom:1px solid var(--line); break-inside:avoid; }
 dt, dd { margin:0; }
-code { font-family:"Cascadia Mono", Consolas, monospace; font-size:.88em; background:var(--code); border-radius:4px; padding:2px 5px; overflow-wrap:anywhere; }
+code { font-family:"Cascadia Mono", Consolas, monospace; font-size:.88em; color:var(--code-text); background:var(--code); border:1px solid var(--line); border-radius:4px; padding:1px 5px; overflow-wrap:anywhere; }
 dt code { display:block; width:fit-content; max-width:100%; white-space:pre-wrap; }
 dt code + code { margin-top:4px; }
-pre { margin:8px 0; padding:10px 14px; background:var(--code); border-radius:6px; overflow-x:auto; font-size:.88em; }
-pre code { background:none; padding:0; overflow-wrap:normal; }
-h3 { margin:20px 0 2px; font-size:1rem; }
+pre { margin:10px 0; padding:12px 16px; background:var(--code); border:1px solid var(--line); border-radius:6px; overflow-x:auto; font-size:.88em; }
+pre code { background:none; border:0; padding:0; overflow-wrap:normal; color:inherit; }
+h3 { margin:24px 0 4px; font-size:1.05rem; color:var(--text); }
 ol { padding-left:22px; } ol li { margin:6px 0; }
 table { width:100%; border-collapse:collapse; margin:8px 0; font-size:.93em; }
 th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
-th { color:var(--muted); }
-pre.term { background:#0c1016; color:#d3d7cf; border:1px solid #2a3340; line-height:1.55; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+th { color:var(--text); font-weight:700; border-bottom:2px solid var(--line); }
+pre.term { background:#05080c; color:#e6e9e3; border:1px solid #3b4a5c; line-height:1.55; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 pre.term code { color:inherit; }
 .term .ps { color:#8ae234; user-select:none; -webkit-user-select:none; } .term .ps b { color:#fff; }
 .term .c { color:#8ae234; font-weight:bold; } .term .sudo { color:#fce94f; font-weight:bold; }
 .term .o { color:#34e2e2; } .term .str { color:#fce94f; } .term .v { color:#ad7fa8; }
 .term .op { color:#ef2929; } .term .kw { color:#ad7fa8; font-weight:bold; }
-.term .p { color:#729fcf; } .term .cm { color:#7f8a96; font-style:italic; }
+.term .p { color:#729fcf; } .term .cm { color:#a2adb9; font-style:italic; }
 .term .ph { color:#fcaf3e; }
 .term .sec { color:#34e2e2; font-weight:bold; } .term .key { color:#729fcf; }
 @media (max-width:620px) { dl div { grid-template-columns:1fr; } }
@@ -56,14 +56,14 @@ h2 { scroll-margin-top:16px; }
 #toc input:focus { border-color:var(--accent); }
 #toc .list { overflow-y:auto; flex:1; margin:0 -6px; padding:0 6px; }
 #toc .group { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:14px 0 4px 8px; }
-#toc a.item { display:block; padding:5px 8px; border-left:2px solid transparent; border-radius:0 5px 5px 0; color:var(--muted); text-decoration:none; font-size:.88rem; line-height:1.35; }
-#toc a.item:hover { color:var(--text); background:var(--code); }
-#toc a.item.active { color:var(--accent); border-left-color:var(--accent); background:var(--code); font-weight:600; }
+#toc a.item { display:block; padding:6px 8px; border-left:2px solid transparent; border-radius:0 5px 5px 0; color:var(--text); opacity:.82; text-decoration:none; font-size:.88rem; line-height:1.35; }
+#toc a.item:hover { opacity:1; background:var(--code); }
+#toc a.item.active { opacity:1; color:var(--accent); border-left-color:var(--accent); background:var(--code); font-weight:600; }
 #toc .empty { color:var(--muted); font-size:.85rem; padding:6px 8px; display:none; }
 @media print {
   #toc { display:none !important; }
   html.has-toc body { padding-left:0; }
-  :root { --bg:#fff; --text:#000; --muted:#333; --accent:#075e64; --line:#ccc; --code:#f1f3f5; }
+  :root { --bg:#fff; --text:#000; --muted:#333; --accent:#075e64; --line:#ccc; --code:#f1f3f5; --code-text:#000; }
   body { font-size:11px; }
   main { padding:0; max-width:none; }
   nav { display:none; }
