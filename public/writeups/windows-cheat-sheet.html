@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows cheat sheet</title>
+<style>
+:root { --bg:#fff; --text:#111a24; --muted:#3d4858; --accent:#075e64; --line:#c5cfda; --code:#e6edf3; --code-text:#0a4a50; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0a111a; --text:#f4f8fc; --muted:#c8d3df; --accent:#66e3e9; --line:#3b4a5c; --code:#1c2938; --code-text:#bff4f6; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+main { max-width:1180px; margin:auto; padding:32px 20px 48px; }
+h1 { margin:0; font-size:2rem; }
+header p, dd { color:var(--muted); }
+header p { margin:4px 0 16px; }
+nav { display:flex; flex-wrap:wrap; gap:4px 16px; }
+a { color:var(--accent); }
+h2 { margin:40px 0 8px; font-size:1.3rem; color:var(--accent); border-bottom:2px solid var(--accent); padding-bottom:4px; }
+dl { margin:0; }
+dl div { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:4px 20px; padding:8px 0; border-bottom:1px solid var(--line); break-inside:avoid; }
+dt, dd { margin:0; }
+code { font-family:"Cascadia Mono", Consolas, monospace; font-size:.88em; color:var(--code-text); background:var(--code); border:1px solid var(--line); border-radius:4px; padding:1px 5px; overflow-wrap:anywhere; }
+dt code { display:block; width:fit-content; max-width:100%; white-space:pre-wrap; }
+dt code + code { margin-top:4px; }
+pre { margin:10px 0; padding:12px 16px; background:var(--code); border:1px solid var(--line); border-radius:6px; overflow-x:auto; font-size:.88em; }
+pre code { background:none; border:0; padding:0; overflow-wrap:normal; color:inherit; }
+h3 { margin:24px 0 4px; font-size:1.05rem; color:var(--text); }
+ol { padding-left:22px; } ol li { margin:6px 0; }
+table { width:100%; border-collapse:collapse; margin:8px 0; font-size:.93em; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--text); font-weight:700; border-bottom:2px solid var(--line); }
+pre.term { background:#05080c; color:#e6e9e3; border:1px solid #3b4a5c; line-height:1.55; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+pre.term code { color:inherit; }
+.term .ps { color:#8ae234; user-select:none; -webkit-user-select:none; } .term .ps b { color:#fff; }
+.term .c { color:#8ae234; font-weight:bold; } .term .sudo { color:#fce94f; font-weight:bold; }
+.term .o { color:#34e2e2; } .term .str { color:#fce94f; } .term .v { color:#ad7fa8; }
+.term .op { color:#ef2929; } .term .kw { color:#ad7fa8; font-weight:bold; }
+.term .p { color:#729fcf; } .term .cm { color:#a2adb9; font-style:italic; }
+.term .ph { color:#fcaf3e; }
+.term .sec { color:#34e2e2; font-weight:bold; } .term .key { color:#729fcf; }
+@media (max-width:620px) { dl div { grid-template-columns:1fr; } }
+
+.note { margin:16px 0; padding:4px 16px; border-left:3px solid var(--accent); background:var(--code); border-radius:0 6px 6px 0; }
+.note h3 { margin-top:4px; }
+
+/* ---- sidebar table of contents (built by the script at the bottom) ---- */
+html { scroll-behavior:smooth; }
+h2 { scroll-margin-top:16px; }
+#toc { display:none; }
+@media (min-width:1000px) {
+  html.has-toc body { padding-left:280px; }
+  html.has-toc header nav { display:none; }
+  html.has-toc #toc { display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; width:280px; padding:18px 14px 14px; border-right:1px solid var(--line); background:var(--bg); z-index:10; }
+}
+#toc .back { font-size:.85rem; text-decoration:none; margin-bottom:10px; }
+#toc .back:hover { text-decoration:underline; }
+#toc .title { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:6px 2px 8px; }
+#toc input { width:100%; padding:7px 10px; margin-bottom:10px; font:inherit; font-size:.88rem; color:var(--text); background:var(--code); border:1px solid var(--line); border-radius:6px; outline:none; }
+#toc input:focus { border-color:var(--accent); }
+#toc .list { overflow-y:auto; flex:1; margin:0 -6px; padding:0 6px; }
+#toc .group { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:14px 0 4px 8px; }
+#toc a.item { display:block; padding:6px 8px; border-left:2px solid transparent; border-radius:0 5px 5px 0; color:var(--text); opacity:.82; text-decoration:none; font-size:.88rem; line-height:1.35; }
+#toc a.item:hover { opacity:1; background:var(--code); }
+#toc a.item.active { opacity:1; color:var(--accent); border-left-color:var(--accent); background:var(--code); font-weight:600; }
+#toc .empty { color:var(--muted); font-size:.85rem; padding:6px 8px; display:none; }
+@media print {
+  #toc { display:none !important; }
+  html.has-toc body { padding-left:0; }
+  :root { --bg:#fff; --text:#000; --muted:#333; --accent:#075e64; --line:#ccc; --code:#f1f3f5; --code-text:#000; }
+  body { font-size:11px; }
+  main { padding:0; max-width:none; }
+  nav { display:none; }
+  pre { white-space:pre-wrap; }
+  h2 { margin-top:16px; break-after:avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Windows cheat sheet</h1>
+  <p>Exam quick-look version. <code>PS C:\htb&gt;</code> = PowerShell, <code>C:\htb&gt;</code> = cmd.exe.</p>
+  <nav>
+    <a href="#osversion">Identifying the OS</a>
+    <a href="#filesearch">Finding and reading files</a>
+    <a href="#filesystems">File systems</a>
+    <a href="#permissions">NTFS permissions</a>
+    <a href="#icacls">icacls and access control</a>
+  </nav>
+</header>
+
+<h2 id="osversion">Identifying the OS</h2>
+<dl>
+<div><dt><code>Get-WmiObject -Class win32_OperatingSystem | select Version,BuildNumber</code></dt><dd>Legacy WMI query. Returns e.g. <code>10.0.19041</code> = Windows 10 build 19041.</dd></div>
+<div><dt><code>systeminfo | findstr /B /C:"OS Name"</code></dt><dd>Full system report, filtered. <code>/B</code> = match start of line. <code>/C:"..."</code> = treat as one literal phrase (else each word is OR'd).</dd></div>
+<div><dt><code>wmic os get Caption</code></dt><dd>Older WMI CLI. <code>os</code> = alias for <code>Win32_OperatingSystem</code>. Deprecated but common on older boxes.</dd></div>
+<div><dt><code>(Get-CimInstance Win32_OperatingSystem).Caption</code></dt><dd>Modern way: query the class, then pull one property via dot notation. Returns the plain OS name.</dd></div>
+<div><dt><code>... | Format-List *</code><code>... | fl *</code></dt><dd>Show every property + value (when you don't know the property name).</dd></div>
+<div><dt><code>... | Get-Member</code><code>... | gm</code></dt><dd>List property/method names only, no values.</dd></div>
+</dl>
+<table>
+<tr><th>Part of <code>(Get-CimInstance Win32_OperatingSystem).Caption</code></th><th>What it does</th></tr>
+<tr><td><code>Get-CimInstance</code></td><td>Cmdlet: gets a CIM instance (<code>Verb-Noun</code> naming)</td></tr>
+<tr><td><code>Win32_OperatingSystem</code></td><td>The WMI/CIM class queried (like a DB table)</td></tr>
+<tr><td><code>( ... )</code></td><td>Runs the command first, as one object in memory</td></tr>
+<tr><td><code>.Caption</code></td><td>Dot notation: pulls just that one property out</td></tr>
+</table>
+
+<div class="note">
+<table>
+<tr><th>NT version</th><th>Name</th></tr>
+<tr><td>10.0 (build &lt;22000)</td><td>Windows 10 / Server 2016+</td></tr>
+<tr><td>10.0 (build &ge;22000)</td><td>Windows 11</td></tr>
+<tr><td>6.3</td><td>Windows 8.1 / Server 2012 R2</td></tr>
+<tr><td>6.2</td><td>Windows 8 / Server 2012</td></tr>
+<tr><td>6.1</td><td>Windows 7 / Server 2008 R2</td></tr>
+<tr><td>6.0</td><td>Vista / Server 2008</td></tr>
+<tr><td>5.1 / 5.2</td><td>XP / Server 2003</td></tr>
+</table>
+</div>
+
+<h2 id="filesearch">Finding and reading files</h2>
+<dl>
+<div><dt><code>Get-ChildItem C:\ -Force</code><code>gci / ls C:\ -Force</code></dt><dd>List root, incl. hidden/system items. <code>-Force</code> required (like <code>-a</code> on Linux).</dd></div>
+<div><dt><code>Get-ChildItem C:\Academy</code></dt><dd>List a non-standard folder once spotted.</dd></div>
+<div><dt><code>Get-Content C:\Academy\flag.txt</code><code>cat / type ...</code></dt><dd>Print a file's contents.</dd></div>
+<div><dt><code>dir C:\ /a</code><code>type &lt;file&gt;</code></dt><dd>cmd.exe equivalents. <code>/a</code> = all attributes.</dd></div>
+</dl>
+
+<h2 id="filesystems">File systems</h2>
+<table>
+<tr><th>FS</th><th>Max file</th><th>Use case</th><th>Trade-offs</th></tr>
+<tr><td>FAT32</td><td>4 GB</td><td>USB/SD, cross-OS media</td><td>Universal compat; no encryption/permissions</td></tr>
+<tr><td>exFAT</td><td>no 4 GB cap</td><td>Large removable flash media</td><td>No journaling/permissions</td></tr>
+<tr><td>NTFS</td><td>16 EB (practical)</td><td>Windows system/internal drives</td><td>ACLs, journaling, crash recovery; weak mobile support</td></tr>
+</table>
+<p>FAT12/FAT16: obsolete, not used on modern Windows. NTFS = default since NT 3.1.</p>
+
+<h2 id="permissions">NTFS permissions</h2>
+<table>
+<tr><th>Permission</th><th>Allows</th></tr>
+<tr><td>Full Control</td><td>Everything, incl. changing permissions</td></tr>
+<tr><td>Modify</td><td>Read, write, delete — not permissions/ownership</td></tr>
+<tr><td>List Folder Contents</td><td>List folders/subfolders, execute files (folders only)</td></tr>
+<tr><td>Read and Execute</td><td>View, list, execute (files + folders)</td></tr>
+<tr><td>Write</td><td>Add files, write data</td></tr>
+<tr><td>Read</td><td>View / list only</td></tr>
+<tr><td>Traverse Folder</td><td>Pass through a folder to reach a deeper file, without listing it</td></tr>
+</table>
+<p>Permissions inherit from the parent folder by default; an admin can break inheritance to set explicit permissions.</p>
+
+<h2 id="icacls">icacls and access control</h2>
+<dl>
+<div><dt><code>icacls .</code><code>icacls C:\Windows</code></dt><dd>Show permissions (current dir / a path).</dd></div>
+</dl>
+<pre><code>C:\htb&gt; icacls c:\windows
+NT SERVICE\TrustedInstaller:(F)
+NT AUTHORITY\SYSTEM:(OI)(CI)(IO)(F)
+BUILTIN\Administrators:(OI)(CI)(IO)(F)
+BUILTIN\Users:(RX)</code></pre>
+<p>Line = principal + permission letters, optionally preceded by inheritance flags.</p>
+
+<table>
+<tr><th>Inheritance flag</th><th>Meaning</th></tr>
+<tr><td>(OI)</td><td>Object Inherit — files inherit it</td></tr>
+<tr><td>(CI)</td><td>Container Inherit — subfolders inherit it</td></tr>
+<tr><td>(IO)</td><td>Inherit Only — applies to children, not this folder</td></tr>
+<tr><td>(NP)</td><td>Do Not Propagate — stops after immediate child</td></tr>
+<tr><td>(I)</td><td>Inherited from a parent</td></tr>
+</table>
+<table>
+<tr><th>Access flag</th><th>Meaning</th></tr>
+<tr><td>F</td><td>Full</td></tr>
+<tr><td>M</td><td>Modify</td></tr>
+<tr><td>RX</td><td>Read &amp; execute</td></tr>
+<tr><td>R</td><td>Read</td></tr>
+<tr><td>W</td><td>Write</td></tr>
+<tr><td>D</td><td>Delete</td></tr>
+<tr><td>N</td><td>No access</td></tr>
+</table>
+
+<dl>
+<div><dt><code>icacls C:\Users /grant joe:F</code></dt><dd>Grant on the folder only — does <strong>not</strong> cascade without <code>(OI)(CI)</code>.</dd></div>
+<div><dt><code>icacls C:\Users /grant joe:(OI)(CI)F</code></dt><dd>Grant recursively (subfolders + files inherit it).</dd></div>
+<div><dt><code>icacls C:\Users /remove joe</code></dt><dd>Remove all explicit entries for <code>joe</code>.</dd></div>
+<div><dt><code>icacls C:\SecretFolder /deny joe:(OI)(CI)F</code></dt><dd>Explicit deny — always wins over an allow.</dd></div>
+</dl>
+
+<h3>Who has Full Control?</h3>
+<ol>
+<li><code>icacls &lt;path&gt;</code> — list every principal</li>
+<li>Scan for <code>(F)</code></li>
+<li><code>NT AUTHORITY\</code>/<code>NT SERVICE\</code> = system account · <code>BUILTIN\</code> = built-in group · other = real user/domain</li>
+<li><code>(OI)(CI)</code> present? → cascades to subfolders/files; absent → this folder only</li>
+</ol>
+<pre class="term"><code><span class="ps">PS C:\htb&gt; </span>(<span class="c">Get-Acl</span> <span class="p">C:\Users</span>).Access <span class="op">|</span> <span class="c">Where-Object</span> { $_.FileSystemRights <span class="o">-match</span> <span class="str">"FullControl"</span> } <span class="op">|</span> <span class="c">Select-Object</span> IdentityReference, FileSystemRights
+<span class="cm"># → NT AUTHORITY\SYSTEM     FullControl</span></code></pre>
+<dl>
+<div><dt><code>(Get-Acl C:\Users).Access</code></dt><dd>ACL rules as objects (PowerShell's <code>icacls</code>).</dd></div>
+<div><dt><code>Where-Object { ... -match "FullControl" }</code></dt><dd>Filter to Full Control only.</dd></div>
+<div><dt><code>Select-Object IdentityReference, FileSystemRights</code></dt><dd>Print just those two columns.</dd></div>
+<div><dt><code>Set-Acl</code></dt><dd>Write-side of <code>Get-Acl</code> — scripted equivalent of <code>icacls /grant</code>.</dd></div>
+</dl>
+
+</main>
+<aside id="toc" aria-label="Table of contents"></aside>
+<script>
+(function () {
+  var heads = Array.prototype.slice.call(document.querySelectorAll("main h2[id]"));
+  var toc = document.getElementById("toc");
+  if (!heads.length || !toc) return;
+
+  toc.innerHTML = '<a class="back" href="/writeups">&larr; Back to Write Ups</a>' +
+    '<div class="title">Contents</div>' +
+    '<input type="search" placeholder="Filter sections..." aria-label="Filter sections">' +
+    '<div class="list"></div>';
+  var list = toc.querySelector(".list");
+  var input = toc.querySelector("input");
+
+  var links = [], groups = [], tutorials = false;
+  function addGroup(label) {
+    var g = document.createElement("div"); g.className = "group"; g.textContent = label;
+    list.appendChild(g); groups.push(g); return g;
+  }
+  addGroup("Reference");
+  heads.forEach(function (h) {
+    if (!tutorials && /^Tutorial/i.test(h.textContent)) { tutorials = true; addGroup("Tutorials"); }
+    var a = document.createElement("a");
+    a.className = "item"; a.href = "#" + h.id; a.textContent = h.textContent.replace(/\s+/g, " ").trim();
+    list.appendChild(a); links.push({ a: a, h: h });
+  });
+  var empty = document.createElement("div"); empty.className = "empty"; empty.textContent = "No matching section.";
+  list.appendChild(empty);
+  document.documentElement.classList.add("has-toc");
+
+  input.addEventListener("input", function () {
+    var q = input.value.trim().toLowerCase(), shown = 0;
+    links.forEach(function (l) {
+      var ok = !q || l.a.textContent.toLowerCase().indexOf(q) !== -1;
+      l.a.style.display = ok ? "" : "none"; if (ok) shown++;
+    });
+    groups.forEach(function (g) { g.style.display = q ? "none" : ""; });
+    empty.style.display = shown ? "none" : "block";
+  });
+
+  // highlight the section currently being read
+  var current = null, ticking = false;
+  function update() {
+    ticking = false;
+    var pick = links[0];
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].h.getBoundingClientRect().top <= 80) pick = links[i]; else break;
+    }
+    if (pick === current) return;
+    if (current) current.a.classList.remove("active");
+    current = pick; current.a.classList.add("active");
+    var r = current.a.getBoundingClientRect(), lr = list.getBoundingClientRect();
+    if (r.top < lr.top || r.bottom > lr.bottom) current.a.scrollIntoView({ block: "center" });
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
+</body>
+</html>

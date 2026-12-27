@@ -34,4 +34,12 @@ export const WRITEUPS: Writeup[] = [
     href: "/writeups/linux-cheat-sheet.html",
     category: "cheatsheet",
   },
+  {
+    tag: "WIN",
+    title: "The Windows Cheat Sheet",
+    description:
+      "Identifying the OS, finding and reading files, file systems, NTFS permissions, and icacls access control.",
+    href: "/writeups/windows-cheat-sheet.html",
+    category: "cheatsheet",
+  },
 ];
