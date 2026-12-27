@@ -39,7 +39,30 @@ pre.term code { color:inherit; }
 .term .ph { color:#fcaf3e; }
 .term .sec { color:#34e2e2; font-weight:bold; } .term .key { color:#729fcf; }
 @media (max-width:620px) { dl div { grid-template-columns:1fr; } }
+
+/* ---- sidebar table of contents (built by the script at the bottom) ---- */
+html { scroll-behavior:smooth; }
+h2 { scroll-margin-top:16px; }
+#toc { display:none; }
+@media (min-width:1000px) {
+  html.has-toc body { padding-left:280px; }
+  html.has-toc header nav { display:none; }
+  html.has-toc #toc { display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; width:280px; padding:18px 14px 14px; border-right:1px solid var(--line); background:var(--bg); z-index:10; }
+}
+#toc .back { font-size:.85rem; text-decoration:none; margin-bottom:10px; }
+#toc .back:hover { text-decoration:underline; }
+#toc .title { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:6px 2px 8px; }
+#toc input { width:100%; padding:7px 10px; margin-bottom:10px; font:inherit; font-size:.88rem; color:var(--text); background:var(--code); border:1px solid var(--line); border-radius:6px; outline:none; }
+#toc input:focus { border-color:var(--accent); }
+#toc .list { overflow-y:auto; flex:1; margin:0 -6px; padding:0 6px; }
+#toc .group { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:14px 0 4px 8px; }
+#toc a.item { display:block; padding:5px 8px; border-left:2px solid transparent; border-radius:0 5px 5px 0; color:var(--muted); text-decoration:none; font-size:.88rem; line-height:1.35; }
+#toc a.item:hover { color:var(--text); background:var(--code); }
+#toc a.item.active { color:var(--accent); border-left-color:var(--accent); background:var(--code); font-weight:600; }
+#toc .empty { color:var(--muted); font-size:.85rem; padding:6px 8px; display:none; }
 @media print {
+  #toc { display:none !important; }
+  html.has-toc body { padding-left:0; }
   :root { --bg:#fff; --text:#000; --muted:#333; --accent:#075e64; --line:#ccc; --code:#f1f3f5; }
   body { font-size:11px; }
   main { padding:0; max-width:none; }
@@ -1177,5 +1200,66 @@ unset DBUS_SESSION_BUS_ADDRESS
 
 <p>Need more detail on a command? Run <code>man &lt;command&gt;</code>.</p>
 </main>
+<aside id="toc" aria-label="Table of contents"></aside>
+<script>
+(function () {
+  var heads = Array.prototype.slice.call(document.querySelectorAll("main h2[id]"));
+  var toc = document.getElementById("toc");
+  if (!heads.length || !toc) return;
+
+  toc.innerHTML = '<a class="back" href="/writeups">&larr; Back to Write Ups</a>' +
+    '<div class="title">Contents</div>' +
+    '<input type="search" placeholder="Filter sections..." aria-label="Filter sections">' +
+    '<div class="list"></div>';
+  var list = toc.querySelector(".list");
+  var input = toc.querySelector("input");
+
+  var links = [], groups = [], tutorials = false;
+  function addGroup(label) {
+    var g = document.createElement("div"); g.className = "group"; g.textContent = label;
+    list.appendChild(g); groups.push(g); return g;
+  }
+  addGroup("Reference");
+  heads.forEach(function (h) {
+    if (!tutorials && /^Tutorial/i.test(h.textContent)) { tutorials = true; addGroup("Tutorials"); }
+    var a = document.createElement("a");
+    a.className = "item"; a.href = "#" + h.id; a.textContent = h.textContent.replace(/\s+/g, " ").trim();
+    list.appendChild(a); links.push({ a: a, h: h });
+  });
+  var empty = document.createElement("div"); empty.className = "empty"; empty.textContent = "No matching section.";
+  list.appendChild(empty);
+  document.documentElement.classList.add("has-toc");
+
+  input.addEventListener("input", function () {
+    var q = input.value.trim().toLowerCase(), shown = 0;
+    links.forEach(function (l) {
+      var ok = !q || l.a.textContent.toLowerCase().indexOf(q) !== -1;
+      l.a.style.display = ok ? "" : "none"; if (ok) shown++;
+    });
+    groups.forEach(function (g) { g.style.display = q ? "none" : ""; });
+    empty.style.display = shown ? "none" : "block";
+  });
+
+  // highlight the section currently being read
+  var current = null, ticking = false;
+  function update() {
+    ticking = false;
+    var pick = links[0];
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].h.getBoundingClientRect().top <= 80) pick = links[i]; else break;
+    }
+    if (pick === current) return;
+    if (current) current.a.classList.remove("active");
+    current = pick; current.a.classList.add("active");
+    var r = current.a.getBoundingClientRect(), lr = list.getBoundingClientRect();
+    if (r.top < lr.top || r.bottom > lr.bottom) current.a.scrollIntoView({ block: "center" });
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
 </body>
 </html>
