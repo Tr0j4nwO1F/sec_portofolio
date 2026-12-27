@@ -50,4 +50,12 @@ export const WRITEUPS: Writeup[] = [
     href: "/writeups/windows-cheat-sheet.html",
     category: "cheatsheet",
   },
+  {
+    tag: "AI",
+    title: "The AI Prompt Cheat Sheet",
+    description:
+      "Prompt injection and system-prompt extraction: a ready-to-use payload, why it works, variants to try, and how to defend against it.",
+    href: "/writeups/ai-prompt-cheat-sheet.html",
+    category: "cheatsheet",
+  },
 ];
