@@ -27,6 +27,14 @@ export const WRITEUPS: Writeup[] = [
     category: "walkthrough",
   },
   {
+    tag: "AI",
+    title: "Prompt Injection: Cracking the LLMborghini Challenge",
+    description:
+      "Two attempts at an indirect vs. direct prompt injection against a TryHackMe AI agent — one blocked, one that broke the agent's persona and leaked its internal tools.",
+    href: "/writeups/llmborghini-prompt-injection.html",
+    category: "walkthrough",
+  },
+  {
     tag: "LNX",
     title: "The Linux Cheat Sheet",
     description:
