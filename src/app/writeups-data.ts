@@ -5,17 +5,20 @@ export type Writeup = {
   title: string;
   description: string;
   href: string;
+  /** ISO date (YYYY-MM-DD) the piece was published; used to order newest first. */
+  date: string;
   category: WriteupCategory;
 };
 
 // The HTML files live in public/writeups/.
-export const WRITEUPS: Writeup[] = [
+const ALL_WRITEUPS: Writeup[] = [
   {
     tag: "CVE",
     title: "Privilege Escalation: a sudo Chroot Flaw (CVE-2025-32463)",
     description:
       "A step-by-step walkthrough of a sudo chroot path-resolution flaw used to escalate from a low-priv shell to root.",
     href: "/writeups/escalation.html",
+    date: "2026-12-22",
     category: "writeup",
   },
   {
@@ -24,6 +27,7 @@ export const WRITEUPS: Writeup[] = [
     description:
       "Chaining xxd, strings, exiftool and binwalk to identify and carve a mystery file from its magic bytes.",
     href: "/writeups/File-Investigation.html",
+    date: "2026-12-18",
     category: "walkthrough",
   },
   {
@@ -32,6 +36,7 @@ export const WRITEUPS: Writeup[] = [
     description:
       "Two attempts at an indirect vs. direct prompt injection against a TryHackMe AI agent — one blocked, one that broke the agent's persona and leaked its internal tools.",
     href: "/writeups/llmborghini-prompt-injection.html",
+    date: "2026-12-27",
     category: "walkthrough",
   },
   {
@@ -40,6 +45,7 @@ export const WRITEUPS: Writeup[] = [
     description:
       "A living reference: networking, log triage, backups, containers, firewalls, hardening, and remote access — with runnable tutorials.",
     href: "/writeups/linux-cheat-sheet.html",
+    date: "2026-12-18",
     category: "cheatsheet",
   },
   {
@@ -48,6 +54,7 @@ export const WRITEUPS: Writeup[] = [
     description:
       "Identifying the OS, finding and reading files, file systems, NTFS permissions, and icacls access control.",
     href: "/writeups/windows-cheat-sheet.html",
+    date: "2026-12-23",
     category: "cheatsheet",
   },
   {
@@ -56,6 +63,15 @@ export const WRITEUPS: Writeup[] = [
     description:
       "Prompt injection and system-prompt extraction: a ready-to-use payload, why it works, variants to try, and how to defend against it.",
     href: "/writeups/ai-prompt-cheat-sheet.html",
+    date: "2026-12-27",
     category: "cheatsheet",
   },
 ];
+
+// Newest first (ties keep the order they are listed above).
+export const WRITEUPS: Writeup[] = [...ALL_WRITEUPS].sort((a, b) =>
+  b.date.localeCompare(a.date),
+);
+
+export const RECENT_WRITEUPS_LIMIT = 6;
+export const RECENT_WRITEUPS: Writeup[] = WRITEUPS.slice(0, RECENT_WRITEUPS_LIMIT);
