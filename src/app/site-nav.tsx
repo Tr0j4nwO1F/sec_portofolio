@@ -26,7 +26,7 @@ export default function SiteNav({ page }: { page: Page }) {
             Software Engineer | Security Researcher | SEC1 | CJCA
           </span>
         </Link>
-        <nav className="flex items-center gap-2 whitespace-nowrap text-[11px] min-[360px]:gap-2.5 min-[360px]:text-xs min-[400px]:gap-3 min-[400px]:text-[13px] sm:gap-5">
+        <nav className="flex items-center gap-1.5 whitespace-nowrap text-[11px] min-[360px]:gap-2 min-[360px]:text-xs min-[400px]:gap-2.5 min-[400px]:text-[13px] sm:gap-3">
           <Link href={homeHref} className="nav-link hidden sm:inline">
             Home
           </Link>
