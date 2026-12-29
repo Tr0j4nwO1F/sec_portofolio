@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-type Page = "home" | "writeups";
+type Page = "home" | "writeups" | "articles";
 
 export default function SiteNav({ page }: { page: Page }) {
   // On the home page the section links are in-page anchors; elsewhere they
@@ -20,14 +20,14 @@ export default function SiteNav({ page }: { page: Page }) {
             alt="Tr0j4nW01F"
             width={44}
             height={44}
-            className="h-9 w-9 rounded-full ring-1 ring-link/40 sm:h-11 sm:w-11"
+            className="h-8 w-8 rounded-full min-[360px]:h-9 min-[360px]:w-9 ring-1 ring-link/40 sm:h-11 sm:w-11"
           />
           <span className="hidden text-xs font-medium tracking-wide text-muted lg:block">
             Software Engineer | Security Researcher | SEC1 | CJCA
           </span>
         </Link>
-        <nav className="flex items-center gap-3 whitespace-nowrap text-xs min-[400px]:gap-4 min-[400px]:text-sm sm:gap-8">
-          <Link href={homeHref} className="nav-link">
+        <nav className="flex items-center gap-2 whitespace-nowrap text-[11px] min-[360px]:gap-3 min-[360px]:text-xs min-[400px]:gap-4 min-[400px]:text-sm sm:gap-8">
+          <Link href={homeHref} className="nav-link hidden sm:inline">
             Home
           </Link>
           <span className="flex items-center">
@@ -41,6 +41,13 @@ export default function SiteNav({ page }: { page: Page }) {
               Certifications
             </Link>
           </span>
+          <Link
+            href="/articles"
+            className="nav-link"
+            aria-current={page === "articles" ? "page" : undefined}
+          >
+            Articles
+          </Link>
           <Link
             href="/writeups"
             className="nav-link"

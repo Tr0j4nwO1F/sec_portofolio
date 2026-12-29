@@ -1,10 +1,15 @@
-import type { Writeup } from "./writeups-data";
+type CardItem = {
+  tag: string;
+  title: string;
+  description: string;
+  href: string;
+};
 
 export default function WriteupCard({
   item,
   glow,
 }: {
-  item: Writeup;
+  item: CardItem;
   glow: number;
 }) {
   return (

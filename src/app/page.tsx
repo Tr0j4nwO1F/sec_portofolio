@@ -5,6 +5,7 @@ import SectionTitle from "./section-title";
 import SiteNav from "./site-nav";
 import WriteupCard from "./writeup-card";
 import { RECENT_WRITEUPS } from "./writeups-data";
+import { ARTICLES, HOME_ARTICLES_LIMIT } from "./articles-data";
 
 const CERTIFICATIONS = [
   { name: "SEC1", provider: "TryHackMe", status: "In progress" },
@@ -140,6 +141,28 @@ export default function Home() {
               className="text-sm font-medium text-link hover:underline"
             >
               View all write ups →
+            </Link>
+          </Reveal>
+        </section>
+
+        {/* Articles */}
+        <section id="articles">
+          <Reveal>
+            <SectionTitle>Articles</SectionTitle>
+          </Reveal>
+          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {ARTICLES.slice(0, HOME_ARTICLES_LIMIT).map((item, i) => (
+              <Reveal key={item.href} delay={i * 100} className="h-full">
+                <WriteupCard item={item} glow={i} />
+              </Reveal>
+            ))}
+          </div>
+          <Reveal className="mt-6">
+            <Link
+              href="/articles"
+              className="text-sm font-medium text-link hover:underline"
+            >
+              View all articles →
             </Link>
           </Reveal>
         </section>
