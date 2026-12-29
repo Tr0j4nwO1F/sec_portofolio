@@ -3,6 +3,7 @@ import Link from "next/link";
 import Reveal from "./reveal";
 import SectionTitle from "./section-title";
 import SiteNav from "./site-nav";
+import ArticleCard from "./article-card";
 import WriteupCard from "./writeup-card";
 import { RECENT_WRITEUPS } from "./writeups-data";
 import { ARTICLES, HOME_ARTICLES_LIMIT } from "./articles-data";
@@ -153,7 +154,7 @@ export default function Home() {
           <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {ARTICLES.slice(0, HOME_ARTICLES_LIMIT).map((item, i) => (
               <Reveal key={item.href} delay={i * 100} className="h-full">
-                <WriteupCard item={item} glow={i} />
+                <ArticleCard item={item} glow={i} />
               </Reveal>
             ))}
           </div>

@@ -3,6 +3,8 @@ export type Article = {
   title: string;
   description: string;
   href: string;
+  /** Image of the document's first page (public/documents/previews/). */
+  preview: string;
   /** ISO date (YYYY-MM-DD); the list is shown newest first. */
   date: string;
 };
@@ -15,6 +17,7 @@ const ALL_ARTICLES: Article[] = [
     description:
       "A step-by-step incident response PDF: lock down a Google account, hunt for rogue AWS/Azure accounts, contain the damage and protect your bank after sharing account access.",
     href: "/documents/Google_and_Cloud_Account_Recovery_Guide.pdf",
+    preview: "/documents/previews/Google_and_Cloud_Account_Recovery_Guide.png",
     date: "2026-12-29",
   },
 ];

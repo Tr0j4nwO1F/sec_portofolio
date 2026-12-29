@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Reveal from "../reveal";
 import SectionTitle from "../section-title";
 import SiteNav from "../site-nav";
-import WriteupCard from "../writeup-card";
+import ArticleCard from "../article-card";
 import { ARTICLES } from "../articles-data";
 
 export const metadata: Metadata = {
@@ -29,10 +29,10 @@ export default function ArticlesPage() {
           <Reveal>
             <SectionTitle>Articles</SectionTitle>
           </Reveal>
-          <div className="mt-6 flex flex-col gap-4">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {ARTICLES.map((item, i) => (
               <Reveal key={item.href} delay={i * 100} className="h-full">
-                <WriteupCard item={item} glow={i} />
+                <ArticleCard item={item} glow={i} />
               </Reveal>
             ))}
           </div>
