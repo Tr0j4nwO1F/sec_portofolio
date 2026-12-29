@@ -50,7 +50,7 @@ export default function Home() {
     <div id="home" className="flex min-h-screen flex-col text-foreground">
       <SiteNav page="home" />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-24 px-4 pb-28 pt-16 sm:px-6">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-16 px-4 pb-20 pt-10 sm:gap-24 sm:px-6 sm:pb-28 sm:pt-16">
         {/* Hero */}
         <section className="flex flex-col items-center gap-10 md:flex-row md:justify-center md:gap-14">
           <Reveal>
@@ -66,7 +66,7 @@ export default function Home() {
             </div>
           </Reveal>
           <Reveal delay={120} className="max-w-xl text-center md:text-left">
-            <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">
+            <h1 className="text-4xl font-bold tracking-tight min-[400px]:text-5xl sm:text-6xl">
               Tr0j4nW01F
             </h1>
             <p className="mt-2 text-lg">

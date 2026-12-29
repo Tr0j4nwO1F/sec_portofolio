@@ -70,6 +70,26 @@ h3.sub { scroll-margin-top:16px; margin:36px 0 8px; font-size:1.2rem; color:var(
 #toc a.item:hover { opacity:1; background:var(--code); }
 #toc a.item.active { opacity:1; color:var(--accent); border-left-color:var(--accent); background:var(--code); font-weight:600; }
 #toc .empty { color:var(--muted); font-size:.85rem; padding:6px 8px; display:none; }
+/* ---- small screens: drawer sidebar, scrollable tables, tighter spacing ---- */
+#toc-btn, #toc-backdrop { display:none; }
+@media (max-width:999px) {
+  html.has-toc header nav { display:none; }
+  html.has-toc #toc { display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; width:min(86vw,320px); padding:18px 14px 14px; border-right:1px solid var(--line); background:var(--bg); z-index:30; transform:translateX(-105%); visibility:hidden; transition:transform .2s ease, visibility 0s .2s; }
+  html.toc-open #toc { transform:none; visibility:visible; transition:transform .2s ease; }
+  #toc .resizer { display:none; }
+  html.has-toc #toc-btn { display:flex; align-items:center; gap:6px; position:fixed; right:14px; bottom:14px; z-index:25; padding:10px 16px; border:1px solid var(--accent); border-radius:999px; background:var(--bg); color:var(--accent); font:600 .9rem "Segoe UI", system-ui, sans-serif; box-shadow:0 4px 16px rgba(0,0,0,.4); cursor:pointer; }
+  html.toc-open #toc-backdrop { display:block; position:fixed; inset:0; z-index:29; background:rgba(0,0,0,.55); }
+  html.toc-open { overflow:hidden; }
+}
+@media (max-width:700px) {
+  main { padding:20px 14px 80px; }
+  h1 { font-size:1.6rem; }
+  h2 { font-size:1.2rem; margin-top:32px; }
+  table { display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  th, td { padding:6px 8px; }
+  pre { padding:10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } #toc { transition:none !important; } }
 @media print {
   #toc { display:none !important; }
   html.has-toc body { padding-left:0; }
@@ -213,6 +233,21 @@ h3.sub { scroll-margin-top:16px; margin:36px 0 8px; font-size:1.2rem; color:var(
       else if (e.key === "End") { apply(max(), true); e.preventDefault(); }
     });
     window.addEventListener("resize", function () { handle.setAttribute("aria-valuemax", max()); apply(width, false); });
+  })();
+  // small screens: floating "Contents" button opens the sidebar as a drawer
+  (function () {
+    var root = document.documentElement;
+    var btn = document.createElement("button");
+    btn.id = "toc-btn"; btn.type = "button"; btn.setAttribute("aria-controls", "toc"); btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = "&#9776; Contents";
+    var back = document.createElement("div"); back.id = "toc-backdrop";
+    document.body.appendChild(btn); document.body.appendChild(back);
+    function setOpen(o) { root.classList.toggle("toc-open", o); btn.setAttribute("aria-expanded", o ? "true" : "false"); }
+    btn.addEventListener("click", function () { setOpen(!root.classList.contains("toc-open")); });
+    back.addEventListener("click", function () { setOpen(false); });
+    toc.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a.item")) setOpen(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+    window.addEventListener("resize", function () { if (window.innerWidth >= 1000) setOpen(false); });
   })();
   document.documentElement.classList.add("has-toc");
 

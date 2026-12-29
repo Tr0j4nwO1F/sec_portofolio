@@ -9,24 +9,24 @@ export default function SiteNav({ page }: { page: Page }) {
   const base = page === "home" ? "" : "/";
   const homeHref = page === "home" ? "#home" : "/";
   return (
-    <header className="sticky top-4 z-50 mx-auto w-full max-w-6xl px-4">
-      <div className="nav-glass flex items-center justify-between rounded-xl px-5 py-3 sm:px-8">
+    <header className="sticky top-2 z-50 mx-auto w-full max-w-6xl px-3 sm:top-4 sm:px-4">
+      <div className="nav-glass flex items-center justify-between gap-3 rounded-xl px-3 py-2 sm:px-8 sm:py-3">
         <Link
           href={homeHref}
-          className="flex items-center gap-3"
+          className="flex shrink-0 items-center gap-3"
         >
           <Image
             src="/profile.jpeg"
             alt="Tr0j4nW01F"
             width={44}
             height={44}
-            className="rounded-full ring-1 ring-link/40"
+            className="h-9 w-9 rounded-full ring-1 ring-link/40 sm:h-11 sm:w-11"
           />
-          <span className="hidden text-xs font-medium tracking-wide text-muted md:block">
+          <span className="hidden text-xs font-medium tracking-wide text-muted lg:block">
             Software Engineer | Security Researcher | SEC1 | CJCA
           </span>
         </Link>
-        <nav className="flex gap-4 text-sm sm:gap-8">
+        <nav className="flex items-center gap-3 whitespace-nowrap text-xs min-[400px]:gap-4 min-[400px]:text-sm sm:gap-8">
           <Link href={homeHref} className="nav-link">
             Home
           </Link>

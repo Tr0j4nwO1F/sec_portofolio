@@ -155,8 +155,9 @@ export default function SmokeBackground() {
     img.src = "/home_background.png";
 
     // Render at reduced resolution: smoke is soft, and it keeps the GPU cool.
-    const SCALE = 0.5;
     const resize = () => {
+      // fewer pixels to shade on phones
+      const SCALE = window.innerWidth < 700 ? 0.35 : 0.5;
       canvas.width = Math.max(1, Math.floor(window.innerWidth * SCALE));
       canvas.height = Math.max(1, Math.floor(window.innerHeight * SCALE));
       gl.viewport(0, 0, canvas.width, canvas.height);

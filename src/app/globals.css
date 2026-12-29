@@ -282,3 +282,42 @@ section[id] {
     transform: none;
   }
 }
+
+/* ---------- Small screens / touch: calmer, cheaper ---------- */
+@media (max-width: 640px) {
+  /* static headline instead of the glitch overlay, no floating avatar */
+  .glitch::before,
+  .glitch::after {
+    display: none;
+  }
+  .avatar-float {
+    animation: none;
+  }
+  /* reveal: simple fade, no slide */
+  .reveal {
+    transform: none;
+    transition-duration: 0.4s;
+    transition-delay: 0ms;
+  }
+  .nav-glass {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+}
+
+/* touch devices have no hover: skip the lift and spotlight */
+@media (hover: none) {
+  .card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .card::before {
+    display: none;
+  }
+  .btn:hover {
+    transform: none;
+  }
+}
