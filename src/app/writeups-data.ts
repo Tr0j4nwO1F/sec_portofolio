@@ -5,6 +5,8 @@ export type Writeup = {
   title: string;
   description: string;
   href: string;
+  /** Thumbnail shown on the home page card. */
+  preview: string;
   /** ISO date (YYYY-MM-DD) the piece was published; used to order newest first. */
   date: string;
   category: WriteupCategory;
@@ -18,6 +20,7 @@ const ALL_WRITEUPS: Writeup[] = [
     description:
       "A step-by-step walkthrough of a sudo chroot path-resolution flaw used to escalate from a low-priv shell to root.",
     href: "/writeups/escalation.html",
+    preview: "/writeups/thumbs/sudo-chroot.svg",
     date: "2026-12-22",
     category: "writeup",
   },
@@ -27,6 +30,7 @@ const ALL_WRITEUPS: Writeup[] = [
     description:
       "Chaining xxd, strings, exiftool and binwalk to identify and carve a mystery file from its magic bytes.",
     href: "/writeups/File-Investigation.html",
+    preview: "/writeups/thumbs/file-investigation.svg",
     date: "2026-12-18",
     category: "walkthrough",
   },
@@ -36,6 +40,7 @@ const ALL_WRITEUPS: Writeup[] = [
     description:
       "Two attempts at an indirect vs. direct prompt injection against a TryHackMe AI agent — one blocked, one that broke the agent's persona and leaked its internal tools.",
     href: "/writeups/llmborghini-prompt-injection.html",
+    preview: "/writeups/img/0_EkaAJnE91mevestO.png",
     date: "2026-12-27",
     category: "walkthrough",
   },
@@ -45,6 +50,7 @@ const ALL_WRITEUPS: Writeup[] = [
     description:
       "A living reference: networking, log triage, backups, containers, firewalls, hardening, and remote access — with runnable tutorials.",
     href: "/writeups/linux-cheat-sheet.html",
+    preview: "/writeups/thumbs/linux-cheat-sheet.svg",
     date: "2026-12-18",
     category: "cheatsheet",
   },
@@ -54,6 +60,7 @@ const ALL_WRITEUPS: Writeup[] = [
     description:
       "Identifying the OS, finding and reading files, file systems, NTFS permissions, and icacls access control.",
     href: "/writeups/windows-cheat-sheet.html",
+    preview: "/writeups/thumbs/windows-cheat-sheet.svg",
     date: "2026-12-23",
     category: "cheatsheet",
   },
@@ -63,6 +70,7 @@ const ALL_WRITEUPS: Writeup[] = [
     description:
       "Prompt injection and system-prompt extraction: a ready-to-use payload, why it works, variants to try, and how to defend against it.",
     href: "/writeups/ai-prompt-cheat-sheet.html",
+    preview: "/writeups/thumbs/ai-prompt-cheat-sheet.svg",
     date: "2026-12-27",
     category: "cheatsheet",
   },

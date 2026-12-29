@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" font-family="Consolas, 'Cascadia Mono', 'Courier New', monospace">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1b2e"/><stop offset="1" stop-color="#060d16"/></linearGradient>
+<linearGradient id="ac" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3fd6d0"/><stop offset="1" stop-color="#7b80e8"/></linearGradient>
+<radialGradient id="gl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#7b80e8" stop-opacity=".45"/><stop offset="1" stop-color="#7b80e8" stop-opacity="0"/></radialGradient>
+<pattern id="gr" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#2b3f57" stroke-opacity=".35"/></pattern>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/><rect width="800" height="600" fill="url(#gr)"/>
+<circle cx="560" cy="170" r="260" fill="url(#gl)"/>
+<g><rect x="70" y="110" width="520" height="350" rx="14" fill="#08111c" stroke="#2b3f57" stroke-width="2"/>
+<path d="M70 154V124a14 14 0 0 1 14-14H576a14 14 0 0 1 14 14V154Z" transform="translate(0 0)" fill="#101e2e"/>
+<circle cx="96" cy="132" r="6" fill="#ef4444"/><circle cx="118" cy="132" r="6" fill="#eab308"/><circle cx="140" cy="132" r="6" fill="#22c55e"/>
+<text x="330.0" y="137" text-anchor="middle" font-size="15" fill="#9fb2c4">bash — cheat sheet</text>
+<text x="120" y="200" font-size="22" fill="#8ae234" >user@linux:~$ ss -tulpn</text><text x="120" y="236" font-size="20" fill="#34e2e2" >tcp LISTEN 0.0.0.0:22  sshd</text><text x="120" y="268" font-size="20" fill="#34e2e2" >tcp LISTEN 0.0.0.0:80  nginx</text><text x="120" y="314" font-size="22" fill="#8ae234" >user@linux:~$ journalctl -p err</text><text x="120" y="350" font-size="22" fill="#8ae234" >user@linux:~$ ufw status</text><text x="120" y="386" font-size="20" fill="#fce94f" >Status: active</text><rect x="120" y="406" width="12" height="22" fill="#2ec4c9"/></g><g transform="translate(590 250)"><rect width="150" height="200" rx="14" fill="#0b1626" stroke="url(#ac)" stroke-width="4"/>
+<g stroke="#2ec4c9" stroke-width="5" stroke-linecap="round"><path d="M24 48h24M24 92h24M24 136h24M24 172h24"/></g>
+<g stroke="#7b80e8" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M66 48h60M66 92h48M66 136h60M66 172h36"/></g></g>
+<text x="400" y="540" text-anchor="middle" font-size="30" fill="#3fd6d0" font-weight="bold">$ man linux</text>
+</svg>
