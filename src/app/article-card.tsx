@@ -58,8 +58,8 @@ export default function ArticleCard({
         />
       </div>
       <div className={`flex flex-1 flex-col ${compact ? "p-4" : "p-5"}`}>
-        <p className="flex items-center gap-2 text-xs text-[#9fb2c4]">
-          <span className="rounded border border-card-border bg-black/50 px-1.5 py-0.5 font-mono text-[11px] font-bold text-link">
+        <p className="flex items-center gap-2 text-xs text-[#b4c4d4]">
+          <span className="rounded border border-card-border bg-white/5 px-1.5 py-0.5 font-mono text-[11px] font-bold text-link">
             {item.tag} · {kind}
           </span>
           Tr0j4nW01F · {formatDate(item.date)}
@@ -72,7 +72,7 @@ export default function ArticleCard({
           {item.title}
         </h3>
         <p
-          className={`mt-1.5 text-sm text-[#b4c4d4] ${
+          className={`mt-1.5 text-sm text-[#d3dee9] ${
             compact ? "line-clamp-2" : ""
           }`}
         >
