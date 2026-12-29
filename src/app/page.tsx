@@ -229,7 +229,8 @@ export default function Home() {
                   item={item}
                   glow={i + 2}
                   kind={KIND_LABEL[item.category]}
-                  cta="Open →"
+                  cta={null}
+                  compact
                 />
               </Reveal>
             ))}

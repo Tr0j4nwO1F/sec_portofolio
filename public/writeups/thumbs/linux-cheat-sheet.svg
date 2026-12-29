@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" font-family="Consolas, 'Cascadia Mono', 'Courier New', monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 40 800 450" width="800" height="450" font-family="Consolas, 'Cascadia Mono', 'Courier New', monospace">
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1b2e"/><stop offset="1" stop-color="#060d16"/></linearGradient>
 <linearGradient id="ac" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3fd6d0"/><stop offset="1" stop-color="#7b80e8"/></linearGradient>
@@ -7,6 +7,7 @@
 </defs>
 <rect width="800" height="600" fill="url(#bg)"/><rect width="800" height="600" fill="url(#gr)"/>
 <circle cx="560" cy="170" r="260" fill="url(#gl)"/>
+<g transform="translate(60 8) scale(.85)">
 <g><rect x="70" y="110" width="520" height="350" rx="14" fill="#08111c" stroke="#2b3f57" stroke-width="2"/>
 <path d="M70 154V124a14 14 0 0 1 14-14H576a14 14 0 0 1 14 14V154Z" transform="translate(0 0)" fill="#101e2e"/>
 <circle cx="96" cy="132" r="6" fill="#ef4444"/><circle cx="118" cy="132" r="6" fill="#eab308"/><circle cx="140" cy="132" r="6" fill="#22c55e"/>
@@ -15,4 +16,5 @@
 <g stroke="#2ec4c9" stroke-width="5" stroke-linecap="round"><path d="M24 48h24M24 92h24M24 136h24M24 172h24"/></g>
 <g stroke="#7b80e8" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M66 48h60M66 92h48M66 136h60M66 172h36"/></g></g>
 <text x="400" y="540" text-anchor="middle" font-size="30" fill="#3fd6d0" font-weight="bold">$ man linux</text>
+</g>
 </svg>

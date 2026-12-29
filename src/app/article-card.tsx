@@ -1,4 +1,5 @@
 import Image from "next/image";
+
 type CardItem = {
   tag: string;
   title: string;
@@ -22,11 +23,15 @@ export default function ArticleCard({
   glow,
   kind = "PDF",
   cta = "Read the guide →",
+  compact = false,
 }: {
   item: CardItem;
   glow: number;
   kind?: string;
-  cta?: string;
+  /** null hides the call-to-action line */
+  cta?: string | null;
+  /** shorter image and tighter text */
+  compact?: boolean;
 }) {
   return (
     <a
@@ -37,8 +42,12 @@ export default function ArticleCard({
       data-glow={glow % 5}
       className="card flex h-full flex-col overflow-hidden"
     >
-      {/* preview of the document's first page */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-card-border bg-black/40">
+      {/* preview image */}
+      <div
+        className={`relative w-full overflow-hidden border-b border-card-border bg-black/40 ${
+          compact ? "aspect-video" : "aspect-[4/3]"
+        }`}
+      >
         <Image
           src={item.preview}
           alt={`Preview of ${item.title}`}
@@ -48,18 +57,32 @@ export default function ArticleCard({
           className="object-cover object-top"
         />
       </div>
-      <div className="flex flex-1 flex-col p-5">
+      <div className={`flex flex-1 flex-col ${compact ? "p-4" : "p-5"}`}>
         <p className="flex items-center gap-2 text-xs text-muted">
           <span className="rounded border border-card-border bg-black/50 px-1.5 py-0.5 font-mono text-[11px] font-bold text-link">
             {item.tag} · {kind}
           </span>
           Tr0j4nW01F · {formatDate(item.date)}
         </p>
-        <h3 className="mt-1 text-lg font-bold leading-snug">{item.title}</h3>
-        <p className="mt-2 text-sm text-muted">{item.description}</p>
-        <span className="mt-auto pt-4 text-sm font-medium text-link">
-          {cta}
-        </span>
+        <h3
+          className={`mt-1 font-bold leading-snug ${
+            compact ? "line-clamp-2 text-base" : "text-lg"
+          }`}
+        >
+          {item.title}
+        </h3>
+        <p
+          className={`mt-1.5 text-sm text-muted ${
+            compact ? "line-clamp-2" : ""
+          }`}
+        >
+          {item.description}
+        </p>
+        {cta ? (
+          <span className="mt-auto pt-4 text-sm font-medium text-link">
+            {cta}
+          </span>
+        ) : null}
       </div>
     </a>
   );
