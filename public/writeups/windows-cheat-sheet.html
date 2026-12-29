@@ -48,9 +48,14 @@ html { scroll-behavior:smooth; }
 h2 { scroll-margin-top:16px; }
 #toc { display:none; }
 @media (min-width:1000px) {
-  html.has-toc body { padding-left:280px; }
+  html.has-toc body { padding-left:var(--toc-w,280px); }
   html.has-toc header nav { display:none; }
-  html.has-toc #toc { display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; width:280px; padding:18px 14px 14px; border-right:1px solid var(--line); background:var(--bg); z-index:10; }
+  html.has-toc #toc { display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; width:var(--toc-w,280px); padding:18px 14px 14px; border-right:1px solid var(--line); background:var(--bg); z-index:10; }
+  #toc .resizer { position:absolute; top:0; right:-4px; bottom:0; width:9px; cursor:col-resize; touch-action:none; z-index:11; }
+  #toc .resizer::after { content:""; position:absolute; top:0; bottom:0; left:4px; width:2px; background:var(--accent); opacity:0; transition:opacity .15s; }
+  #toc .resizer:hover::after, #toc .resizer:focus-visible::after, html.toc-resizing #toc .resizer::after { opacity:.8; }
+  #toc .resizer:focus-visible { outline:none; }
+  html.toc-resizing, html.toc-resizing * { cursor:col-resize !important; user-select:none !important; }
 }
 #toc .back { font-size:.85rem; text-decoration:none; margin-bottom:10px; }
 #toc .back:hover { text-decoration:underline; }
@@ -231,6 +236,46 @@ BUILTIN\Users:(RX)</code></pre>
   });
   var empty = document.createElement("div"); empty.className = "empty"; empty.textContent = "No matching section.";
   list.appendChild(empty);
+  // adjustable sidebar width (drag the right edge; arrows resize, double-click resets)
+  (function () {
+    var MIN = 220, DEF = 280, KEY = "writeups-toc-width", root = document.documentElement;
+    function max() { return Math.max(MIN, Math.min(520, Math.round(window.innerWidth * 0.45))); }
+    function clamp(w) { return Math.max(MIN, Math.min(max(), Math.round(w))); }
+    var width = DEF;
+    try { var saved = parseInt(localStorage.getItem(KEY), 10); if (saved) width = saved; } catch (e) {}
+    function apply(w, save) {
+      width = clamp(w);
+      root.style.setProperty("--toc-w", width + "px");
+      handle.setAttribute("aria-valuenow", width);
+      if (save) { try { localStorage.setItem(KEY, width); } catch (e) {} }
+    }
+    var handle = document.createElement("div");
+    handle.className = "resizer"; handle.setAttribute("role", "separator");
+    handle.setAttribute("aria-orientation", "vertical"); handle.setAttribute("aria-label", "Resize sidebar");
+    handle.setAttribute("aria-valuemin", MIN); handle.setAttribute("aria-valuemax", max());
+    handle.tabIndex = 0; handle.title = "Drag to resize (double-click to reset)";
+    toc.appendChild(handle);
+    apply(width, false);
+    handle.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); handle.setPointerCapture(e.pointerId); root.classList.add("toc-resizing");
+    });
+    handle.addEventListener("pointermove", function (e) {
+      if (handle.hasPointerCapture(e.pointerId)) apply(e.clientX, false);
+    });
+    function stop(e) {
+      if (!handle.hasPointerCapture(e.pointerId)) return;
+      handle.releasePointerCapture(e.pointerId); root.classList.remove("toc-resizing"); apply(width, true);
+    }
+    handle.addEventListener("pointerup", stop); handle.addEventListener("pointercancel", stop);
+    handle.addEventListener("dblclick", function () { apply(DEF, true); });
+    handle.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") { apply(width - 20, true); e.preventDefault(); }
+      else if (e.key === "ArrowRight") { apply(width + 20, true); e.preventDefault(); }
+      else if (e.key === "Home") { apply(MIN, true); e.preventDefault(); }
+      else if (e.key === "End") { apply(max(), true); e.preventDefault(); }
+    });
+    window.addEventListener("resize", function () { handle.setAttribute("aria-valuemax", max()); apply(width, false); });
+  })();
   document.documentElement.classList.add("has-toc");
 
   input.addEventListener("input", function () {
