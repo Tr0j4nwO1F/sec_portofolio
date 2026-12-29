@@ -168,6 +168,18 @@ section[id] {
   box-shadow: 0 12px 36px rgba(var(--glow), 0.18);
 }
 
+/* more opaque surface for image cards so they stand out from the smoke */
+.card-solid {
+  background: rgb(12 24 38 / 0.95);
+  border-color: #2f4a66;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.card-solid .card-media {
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, var(--link), var(--violet), var(--pink)) 1;
+}
+
 .btn {
   display: block;
   width: 100%;

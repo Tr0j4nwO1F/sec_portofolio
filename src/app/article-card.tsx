@@ -40,11 +40,11 @@ export default function ArticleCard({
       rel="noopener noreferrer"
       suppressHydrationWarning
       data-glow={glow % 5}
-      className="card flex h-full flex-col overflow-hidden"
+      className="card card-solid flex h-full flex-col overflow-hidden"
     >
       {/* preview image */}
       <div
-        className={`relative w-full overflow-hidden border-b border-card-border bg-black/40 ${
+        className={`card-media relative w-full overflow-hidden bg-[#10253d] ${
           compact ? "aspect-video" : "aspect-[4/3]"
         }`}
       >
@@ -58,7 +58,7 @@ export default function ArticleCard({
         />
       </div>
       <div className={`flex flex-1 flex-col ${compact ? "p-4" : "p-5"}`}>
-        <p className="flex items-center gap-2 text-xs text-muted">
+        <p className="flex items-center gap-2 text-xs text-[#9fb2c4]">
           <span className="rounded border border-card-border bg-black/50 px-1.5 py-0.5 font-mono text-[11px] font-bold text-link">
             {item.tag} · {kind}
           </span>
@@ -72,7 +72,7 @@ export default function ArticleCard({
           {item.title}
         </h3>
         <p
-          className={`mt-1.5 text-sm text-muted ${
+          className={`mt-1.5 text-sm text-[#b4c4d4] ${
             compact ? "line-clamp-2" : ""
           }`}
         >
