@@ -333,3 +333,11 @@ section[id] {
     transform: none;
   }
 }
+
+/* ---------- Fluid page width: roomy margins on laptops, tight on phones ---------- */
+.wrap {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(0.75rem, 3.6vw, 4rem);
+}

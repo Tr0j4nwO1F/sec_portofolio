@@ -9,7 +9,7 @@ export default function SiteNav({ page }: { page: Page }) {
   const base = page === "home" ? "" : "/";
   const homeHref = page === "home" ? "#home" : "/";
   return (
-    <header className="sticky top-2 z-50 mx-auto w-full max-w-6xl px-3 sm:top-4 sm:px-4">
+    <header className="wrap sticky top-2 z-50 sm:top-4">
       <div className="nav-glass flex items-center justify-between gap-3 rounded-xl px-3 py-2 sm:px-8 sm:py-3">
         <Link
           href={homeHref}

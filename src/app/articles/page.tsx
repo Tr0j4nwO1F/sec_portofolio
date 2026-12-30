@@ -15,7 +15,7 @@ export default function ArticlesPage() {
     <div className="flex min-h-screen flex-col text-foreground">
       <SiteNav page="articles" />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-4 pb-20 pt-10 sm:px-6 sm:pb-28 sm:pt-16">
+      <main className="wrap flex flex-1 flex-col gap-10 pb-20 pt-10 sm:pb-28 sm:pt-16">
         <h1 className="sr-only">Articles</h1>
 
         <Reveal>

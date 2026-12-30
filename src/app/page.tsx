@@ -58,7 +58,7 @@ export default function Home() {
     <div id="home" className="flex min-h-screen flex-col text-foreground">
       <SiteNav page="home" />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-16 px-4 pb-20 pt-10 sm:gap-24 sm:px-6 sm:pb-28 sm:pt-16">
+      <main className="wrap flex flex-1 flex-col gap-16 pb-20 pt-10 sm:gap-24 sm:pb-28 sm:pt-16">
         {/* Hero */}
         <section className="flex flex-col items-center gap-10 md:flex-row md:justify-center md:gap-14">
           <Reveal>

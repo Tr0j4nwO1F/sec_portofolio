@@ -21,7 +21,7 @@ export default function WriteUpsPage() {
     <div className="flex min-h-screen flex-col text-foreground">
       <SiteNav page="writeups" />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-14 px-4 pb-20 pt-10 sm:gap-20 sm:px-6 sm:pb-28 sm:pt-16">
+      <main className="wrap flex flex-1 flex-col gap-14 pb-20 pt-10 sm:gap-20 sm:pb-28 sm:pt-16">
         <h1 className="sr-only">Write Ups</h1>
 
         <Reveal>
