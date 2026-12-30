@@ -1,8 +1,11 @@
+import Image from "next/image";
+
 type CardItem = {
   tag: string;
   title: string;
   description: string;
   href: string;
+  preview: string;
 };
 
 export default function WriteupCard({
@@ -19,10 +22,19 @@ export default function WriteupCard({
       rel="noopener noreferrer"
       suppressHydrationWarning
       data-glow={glow % 5}
-      className="card flex h-full items-center gap-3 p-4 sm:gap-4 sm:p-5"
+      className="card flex h-full items-center gap-3 p-4 sm:gap-5 sm:p-5"
     >
-      <span className="flex h-10 w-10 shrink-0 sm:h-12 sm:w-12 items-center justify-center rounded-lg border border-card-border bg-black/60 font-mono text-xs font-bold text-link">
-        {item.tag}
+      {/* Thumbnail: absolutely filled, so it never changes the card height.
+          On sm+ it stretches to the full height of the text block. */}
+      <span className="relative aspect-video w-28 shrink-0 self-center overflow-hidden rounded-lg border border-card-border bg-black/60 sm:aspect-auto sm:w-48 sm:self-stretch">
+        <Image
+          src={item.preview}
+          alt=""
+          fill
+          sizes="(min-width: 640px) 192px, 112px"
+          unoptimized={item.preview.endsWith(".svg")}
+          className="object-cover"
+        />
       </span>
       <div className="min-w-0 break-words">
         <p className="text-xs text-muted">Tr0j4nW01F</p>
