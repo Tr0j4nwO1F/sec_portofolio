@@ -48,7 +48,7 @@ section[id] {
   pointer-events: none;
   background: radial-gradient(
       ellipse at 30% 0%,
-      rgba(74, 144, 224, 0.35),
+      rgba(74, 144, 224, 0.16),
       transparent 60%
     ),
     var(--background);

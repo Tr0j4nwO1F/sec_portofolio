@@ -76,10 +76,10 @@ void main() {
 
   float tone = clamp(amt * 0.72 + (r.x - 0.5) * 0.3 + uv.x * 0.08, 0.0, 1.0);
   vec3 col = palette(tone);
-  col = mix(vec3(0.027, 0.063, 0.102), col, clamp(amt * 1.0, 0.0, 0.7));
+  col = mix(vec3(0.027, 0.063, 0.102), col, clamp(amt * 0.7, 0.0, 0.45));
 
   // vignette keeps text readable
-  col *= 0.95 - 0.35 * distance(uv, vec2(0.5, 0.35));
+  col *= 0.6 - 0.25 * distance(uv, vec2(0.5, 0.35));
   gl_FragColor = vec4(col, 1.0);
 }
 `;
