@@ -12,10 +12,11 @@ const CERTIFICATIONS = [
   { name: "CJCA", provider: "Hack The Box", status: "In progress" },
 ];
 
+// Newest first: sorted by the earned date, so just add new entries anywhere.
 const CERTIFICATES = [
   { name: "Pre Security", provider: "TryHackMe", icon: "/presecurity.png", date: "10 October 2026", href: "#" },
   { name: "Cyber Security 101", provider: "TryHackMe", icon: "/cybersec101.webp", date: "26 October 2026", href: "#" },
-];
+].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 
 function GithubIcon() {
   return (
