@@ -15,6 +15,16 @@ export type Writeup = {
 // The HTML files live in public/writeups/.
 const ALL_WRITEUPS: Writeup[] = [
   {
+    tag: "WIN",
+    title: "Windows Hardening: Cheat Sheet & Tutorials",
+    description:
+      "Harden a Windows workstation: UAC and accounts, firewall, Defender and Office, BitLocker, patching and logging, with PowerShell commands and four short labs.",
+    href: "/writeups/windows-hardening-cheat-sheet.html",
+    preview: "/writeups/thumbs/windows-hardening.svg",
+    date: "2026-12-30",
+    category: "cheatsheet",
+  },
+  {
     tag: "Linux",
     title: "Linux System Hardening: Cheat Sheet & Tutorials",
     description:

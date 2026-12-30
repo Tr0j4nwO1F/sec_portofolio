@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows Hardening cheat sheet</title>
+<style>
+:root { --bg:#fff; --text:#111a24; --muted:#3d4858; --accent:#075e64; --line:#c5cfda; --code:#e6edf3; --code-text:#0a4a50; }
+@media (prefers-color-scheme: dark) { :root { --bg:#04070b; --text:#f4f8fc; --muted:#c8d3df; --accent:#66e3e9; --line:#3b4a5c; --code:#0f1823; --code-text:#bff4f6; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+main { max-width:1180px; margin:auto; padding:32px 20px 48px; }
+h1 { margin:0; font-size:2rem; }
+header p, dd { color:var(--muted); }
+header p { margin:4px 0 16px; }
+nav { display:flex; flex-wrap:wrap; gap:4px 16px; }
+a { color:var(--accent); }
+h2 { margin:40px 0 8px; font-size:1.3rem; color:var(--accent); border-bottom:2px solid var(--accent); padding-bottom:4px; }
+dl { margin:0; }
+dl div { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:4px 20px; padding:8px 0; border-bottom:1px solid var(--line); break-inside:avoid; }
+dt, dd { margin:0; }
+code { font-family:"Cascadia Mono", Consolas, monospace; font-size:.88em; color:var(--code-text); background:var(--code); border:1px solid var(--line); border-radius:4px; padding:1px 5px; overflow-wrap:anywhere; }
+dt code { display:block; width:fit-content; max-width:100%; white-space:pre-wrap; }
+dt code + code { margin-top:4px; }
+pre { margin:10px 0; padding:12px 16px; background:var(--code); border:1px solid var(--line); border-radius:6px; overflow-x:auto; font-size:.88em; }
+pre code { background:none; border:0; padding:0; overflow-wrap:normal; color:inherit; }
+h3 { margin:24px 0 4px; font-size:1.05rem; color:var(--text); }
+ol { padding-left:22px; } ol li { margin:6px 0; }
+table { width:100%; border-collapse:collapse; margin:8px 0; font-size:.93em; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--text); font-weight:700; border-bottom:2px solid var(--line); }
+pre.term { background:#05080c; color:#e6e9e3; border:1px solid #3b4a5c; line-height:1.55; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+pre.term code { color:inherit; }
+.term .ps { color:#8ae234; user-select:none; -webkit-user-select:none; } .term .ps b { color:#fff; }
+.term .c { color:#8ae234; font-weight:bold; } .term .sudo { color:#fce94f; font-weight:bold; }
+.term .o { color:#34e2e2; } .term .str { color:#fce94f; } .term .v { color:#ad7fa8; }
+.term .op { color:#ef2929; } .term .kw { color:#ad7fa8; font-weight:bold; }
+.term .p { color:#729fcf; } .term .cm { color:#a2adb9; font-style:italic; }
+.term .ph { color:#fcaf3e; }
+.term .sec { color:#34e2e2; font-weight:bold; } .term .key { color:#729fcf; }
+@media (max-width:620px) { dl div { grid-template-columns:1fr; } }
+
+.note { margin:16px 0; padding:4px 16px; border-left:3px solid var(--accent); background:var(--code); border-radius:0 6px 6px 0; }
+.note h3 { margin-top:4px; }
+
+/* ---- sidebar table of contents (built by the script at the bottom) ---- */
+html { scroll-behavior:smooth; }
+h2 { scroll-margin-top:16px; }
+h3.sub { scroll-margin-top:16px; margin:36px 0 8px; font-size:1.2rem; color:var(--text); border-bottom:1px solid var(--accent); padding-bottom:4px; }
+#toc a.item.sub { margin-left:14px; font-size:.84rem; }
+#toc { display:none; }
+@media (min-width:1000px) {
+  html.has-toc body { padding-left:var(--toc-w,280px); }
+  html.has-toc header nav { display:none; }
+  html.has-toc #toc { display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; width:var(--toc-w,280px); padding:18px 14px 14px; border-right:1px solid var(--line); background:var(--bg); z-index:10; }
+  #toc .resizer { position:absolute; top:0; right:-4px; bottom:0; width:9px; cursor:col-resize; touch-action:none; z-index:11; }
+  #toc .resizer::after { content:""; position:absolute; top:0; bottom:0; left:4px; width:2px; background:var(--accent); opacity:0; transition:opacity .15s; }
+  #toc .resizer:hover::after, #toc .resizer:focus-visible::after, html.toc-resizing #toc .resizer::after { opacity:.8; }
+  #toc .resizer:focus-visible { outline:none; }
+  html.toc-resizing, html.toc-resizing * { cursor:col-resize !important; user-select:none !important; }
+}
+#toc .back { font-size:.85rem; text-decoration:none; margin-bottom:10px; }
+#toc .back:hover { text-decoration:underline; }
+#toc .title { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:6px 2px 8px; }
+#toc input { width:100%; padding:7px 10px; margin-bottom:10px; font:inherit; font-size:.88rem; color:var(--text); background:var(--code); border:1px solid var(--line); border-radius:6px; outline:none; }
+#toc input:focus { border-color:var(--accent); }
+#toc .list { overflow-y:auto; flex:1; margin:0 -6px; padding:0 6px; }
+#toc .group { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:14px 0 4px 8px; }
+#toc a.item { display:block; padding:6px 8px; border-left:2px solid transparent; border-radius:0 5px 5px 0; color:var(--text); opacity:.82; text-decoration:none; font-size:.88rem; line-height:1.35; }
+#toc a.item:hover { opacity:1; background:var(--code); }
+#toc a.item.active { opacity:1; color:var(--accent); border-left-color:var(--accent); background:var(--code); font-weight:600; }
+#toc .empty { color:var(--muted); font-size:.85rem; padding:6px 8px; display:none; }
+/* ---- small screens: drawer sidebar, scrollable tables, tighter spacing ---- */
+#toc-btn, #toc-backdrop { display:none; }
+@media (max-width:999px) {
+  html.has-toc header nav { display:none; }
+  html.has-toc #toc { display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; width:min(86vw,320px); padding:18px 14px 14px; border-right:1px solid var(--line); background:var(--bg); z-index:30; transform:translateX(-105%); visibility:hidden; transition:transform .2s ease, visibility 0s .2s; }
+  html.toc-open #toc { transform:none; visibility:visible; transition:transform .2s ease; }
+  #toc .resizer { display:none; }
+  html.has-toc #toc-btn { display:flex; align-items:center; gap:6px; position:fixed; right:14px; bottom:14px; z-index:25; padding:10px 16px; border:1px solid var(--accent); border-radius:999px; background:var(--bg); color:var(--accent); font:600 .9rem "Segoe UI", system-ui, sans-serif; box-shadow:0 4px 16px rgba(0,0,0,.4); cursor:pointer; }
+  html.toc-open #toc-backdrop { display:block; position:fixed; inset:0; z-index:29; background:rgba(0,0,0,.55); }
+  html.toc-open { overflow:hidden; }
+}
+@media (max-width:700px) {
+  main { padding:20px 14px 80px; }
+  h1 { font-size:1.6rem; }
+  h2 { font-size:1.2rem; margin-top:32px; }
+  table { display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  th, td { padding:6px 8px; }
+  pre { padding:10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } #toc { transition:none !important; } }
+@media print {
+  #toc { display:none !important; }
+  html.has-toc body { padding-left:0; }
+  :root { --bg:#fff; --text:#000; --muted:#333; --accent:#075e64; --line:#ccc; --code:#f1f3f5; --code-text:#000; }
+  body { font-size:11px; }
+  main { padding:0; max-width:none; }
+  nav { display:none; }
+  pre { white-space:pre-wrap; }
+  h2 { margin-top:16px; break-after:avoid; }
+}
+
+/* thumbnail logo beside the title */
+.title-row { display:flex; align-items:center; gap:16px; margin:0 0 4px; }
+.title-row h1 { margin:0; min-width:0; }
+img.logo { height:64px; width:auto; aspect-ratio:16/9; object-fit:cover; flex:none; border-radius:10px; border:1px solid rgba(128,128,128,.4); }
+@media (max-width:700px) { .title-row { gap:12px; } img.logo { height:44px; border-radius:8px; } }
+
+/* more breathing room around titles (screen only) */
+@media screen {
+  .title-row { gap:20px; margin:0 0 14px; }
+  .title-row h1, h1 { line-height:1.25; }
+  h1::after { margin-top:12px; }
+  header p { margin:10px 0 22px; line-height:1.65; }
+  h2 { margin-top:56px; margin-bottom:16px; padding-bottom:8px; line-height:1.3; }
+  h3, h3.sub { margin-top:34px; margin-bottom:12px; line-height:1.35; }
+  h2 + h3, h2 + h3.sub { margin-top:22px; }
+  h2 + p, h3 + p { margin-top:0; }
+}
+@media screen and (max-width:700px) {
+  h2 { margin-top:44px; margin-bottom:14px; }
+  h3, h3.sub { margin-top:28px; margin-bottom:10px; }
+}
+</style>
+</head>
+<body>
+
+<main>
+<header>
+  <div class="title-row"><img class="logo" src="/writeups/thumbs/windows-hardening.svg" alt="" width="114" height="64"><h1>Windows Hardening cheat sheet</h1></div>
+  <p>Harden a Windows workstation step by step: services and registry, accounts and UAC, firewall, Defender and Office, BitLocker and backups, patching and logging. Built from TryHackMe's <em>Microsoft Windows Hardening</em> room plus Microsoft and CIS-style practice, with copy-paste PowerShell and short hands-on tutorials (sources at the bottom). Use only on systems and labs you are authorized to change.</p>
+  <nav>
+    <a href="#map">Room map and mindset</a>
+    <a href="#concepts">General concepts: services, registry, logs</a>
+    <a href="#iam">Identity and access management</a>
+    <a href="#network">Network management</a>
+    <a href="#apps">Application management</a>
+    <a href="#storage">Storage management</a>
+    <a href="#updates">Updating Windows</a>
+    <a href="#logs">Logging and quick wins</a>
+    <a href="#checklist">Hardening checklist</a>
+    <a href="#sources">Sources</a>
+    <a href="#tut1">Tutorials</a>
+  </nav>
+</header>
+
+<h2 id="map">Room map and mindset</h2>
+<p>Hardening = shrink the attack surface of a default Windows install, give every account the least privilege it needs, and keep enough logs to notice trouble. Run the commands in an <strong>elevated PowerShell</strong> (right-click &rarr; Run as administrator) on a lab VM. The room (Windows 10 VM) covers six areas:</p>
+<table>
+<tr><th>Area</th><th>What to check or fix</th><th>Main tools</th></tr>
+<tr><td><strong>1. General concepts</strong></td><td>Know the defaults: services, registry, logs</td><td><code>services.msc</code>, <code>regedit</code>, Event Viewer</td></tr>
+<tr><td><strong>2. Identity &amp; access</strong></td><td>UAC, admin vs standard accounts, password policy</td><td><code>secpol.msc</code>, <code>lusrmgr.msc</code>, <code>net accounts</code></td></tr>
+<tr><td><strong>3. Network</strong></td><td>Firewall profiles, hosts file, ARP, open ports</td><td><code>wf.msc</code>, <code>arp -a</code>, <code>netstat</code></td></tr>
+<tr><td><strong>4. Applications</strong></td><td>Defender exclusions, Office macros, phishing</td><td>Windows Security, <code>Get-MpPreference</code></td></tr>
+<tr><td><strong>5. Storage</strong></td><td>Disk encryption, recovery keys, backups</td><td>BitLocker, <code>manage-bde</code></td></tr>
+<tr><td><strong>6. Updates</strong></td><td>Patch OS and apps, read CVE / CVSS</td><td>Windows Update, WSUS, <code>Get-HotFix</code></td></tr>
+</table>
+<div class="note"><p><strong>Before you start:</strong> take a restore point or VM snapshot, change one thing at a time, and write down the old value. Prerequisites in the room: <em>Windows Fundamentals 1-3</em>. Policy changes apply with <code>gpupdate /force</code> (domain) or immediately (local).</p></div>
+
+
+<h2 id="concepts">1. General concepts: services, registry, logs</h2>
+<p>You cannot harden what you cannot read. Learn where Windows keeps its configuration and its evidence.</p>
+<table>
+<tr><th>Thing</th><th>Where</th><th>Why it matters</th></tr>
+<tr><td>Services</td><td><code>services.msc</code>; each has a <em>Startup type</em> (Automatic / Manual / Disabled)</td><td>Fewer running services = less attack surface</td></tr>
+<tr><td>Registry</td><td><code>regedit</code>; hives <code>HKLM</code> (machine) and <code>HKCU</code> (current user)</td><td>Most security settings and persistence tricks live here</td></tr>
+<tr><td>Diagnostic data</td><td><code>C:\ProgramData\Microsoft\Diagnosis</code></td><td>Telemetry logs; hidden folder, read with admin rights</td></tr>
+<tr><td>Event logs</td><td>Event Viewer (<code>eventvwr</code>) &rarr; Windows Logs &rarr; Security / System</td><td>Who logged in, what ran, what changed</td></tr>
+</table>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">Get-Service | Where-Object Status -eq Running | Sort DisplayName</span>  <span class="cm"># what is running</span>
+<span class="ps">PS&gt; </span><span class="c">Get-Service -Name AppReadiness | Select Name,Status,StartType</span>  <span class="cm"># one service, with its startup type</span>
+<span class="ps">PS&gt; </span><span class="c">Set-Service -Name Fax -StartupType Disabled</span>  <span class="cm"># disable an unused service</span>
+<span class="ps">PS&gt; </span><span class="c">Get-ItemProperty &#x27;HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run&#x27;</span>  <span class="cm"># programs that start at logon (persistence spot)</span>
+<span class="ps">C:\&gt; </span><span class="c">reg query HKCU\Software /s /f tryhackme</span>  <span class="cm"># search the registry for a name</span>
+<span class="ps">C:\&gt; </span><span class="c">reg export HKLM\SOFTWARE\MyKey backup.reg</span>  <span class="cm"># ALWAYS back up a key before editing it</span>
+<span class="ps">PS&gt; </span><span class="c">Get-WinEvent -FilterHashtable @{LogName=&#x27;Security&#x27;;Id=4625} -MaxEvents 10</span>  <span class="cm"># 10 latest failed logons</span></code></pre>
+<p>Useful Security event IDs: <strong>4624</strong> logon, <strong>4625</strong> failed logon, <strong>4688</strong> process created, <strong>4720</strong> account created, <strong>4732</strong> user added to a group, <strong>1102</strong> audit log cleared (a red flag).</p>
+
+
+<h2 id="iam">2. Identity and access management</h2>
+<p>Principle of least privilege: work as a <strong>standard user</strong>, elevate only when needed, and keep the number of administrators small.</p>
+<h3>UAC (User Account Control)</h3>
+<p>UAC asks for consent before anything runs elevated. Change it in <em>Control Panel &rarr; User Accounts &rarr; Change User Account Control settings</em> (slider: Always notify &hellip; Never notify). Keep it at the default or higher; <em>Never notify</em> turns the protection off.</p>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System | Select EnableLUA,ConsentPromptBehaviorAdmin,PromptOnSecureDesktop</span></code></pre>
+<p><code>EnableLUA</code> must be 1 (UAC on). <code>ConsentPromptBehaviorAdmin</code>: 5 = default, 2 = always notify on the secure desktop, 0 = elevate silently (bad).</p>
+<h3>Accounts and groups</h3>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">Get-LocalUser | Select Name,Enabled,LastLogon</span>  <span class="cm"># every local account</span>
+<span class="ps">PS&gt; </span><span class="c">Get-LocalGroupMember -Group Administrators</span>  <span class="cm"># who is an admin (should be very few)</span>
+<span class="ps">C:\&gt; </span><span class="c">net user</span>  <span class="cm"># quick list of accounts</span>
+<span class="ps">PS&gt; </span><span class="c">Disable-LocalUser -Name Guest</span>  <span class="cm"># turn off accounts nobody needs</span>
+<span class="ps">PS&gt; </span><span class="c">Rename-LocalUser -Name Administrator -NewName &lt;new-name&gt;</span>  <span class="cm"># the built-in admin name is well known</span>
+<span class="ps">PS&gt; </span><span class="c">Remove-LocalGroupMember -Group Administrators -Member &lt;user&gt;</span>  <span class="cm"># demote to standard user</span>
+<span class="ps">PS&gt; </span><span class="c">Add-LocalGroupMember -Group &#x27;Remote Desktop Users&#x27; -Member &lt;user&gt;</span></code></pre>
+<h3>Password and lockout policy</h3>
+<p>GUI: <code>secpol.msc</code> &rarr; Account Policies &rarr; Password Policy / Account Lockout Policy (domain machines get this from Group Policy).</p>
+<pre class="term"><code><span class="ps">C:\&gt; </span><span class="c">net accounts</span>  <span class="cm"># show current policy</span>
+<span class="ps">C:\&gt; </span><span class="c">net accounts /minpwlen:12 /maxpwage:90 /minpwage:1 /uniquepw:5</span>  <span class="cm"># length, max/min age (days), history</span>
+<span class="ps">C:\&gt; </span><span class="c">net accounts /lockoutthreshold:5 /lockoutduration:15 /lockoutwindow:15</span>  <span class="cm"># lock after 5 bad tries for 15 min</span>
+<span class="ps">C:\&gt; </span><span class="c">secedit /export /cfg %TEMP%\sec.cfg /areas SECURITYPOLICY</span>  <span class="cm"># dump the full local policy to read it</span></code></pre>
+<table>
+<tr><th>Control</th><th>Recommendation</th></tr>
+<tr><td>Passwords</td><td>Long passphrases (12+), no reuse, a password manager; turn on MFA / Windows Hello where possible</td></tr>
+<tr><td>Local admin passwords</td><td>Unique per machine: <strong>Windows LAPS</strong> (built into current Windows 10/11 and Server) rotates them in AD or Entra ID</td></tr>
+<tr><td>Admin use</td><td>Separate admin account for admin tasks; no email or browsing as admin</td></tr>
+<tr><td>Auditing</td><td>Log logons and account changes (see Logs section)</td></tr>
+</table>
+
+
+<h2 id="network">3. Network management</h2>
+<h3>Windows Defender Firewall</h3>
+<p>Three profiles: <strong>Domain</strong> (company network), <strong>Private</strong> (trusted home), <strong>Public</strong> (untrusted, strictest). The active one shows under <em>Windows Defender Firewall &rarr; Monitoring</em> or in <code>wf.msc</code>. Goal: firewall <strong>on in all profiles, inbound blocked by default</strong>, only needed exceptions.</p>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">Get-NetFirewallProfile | Select Name,Enabled,DefaultInboundAction,DefaultOutboundAction</span>
+<span class="ps">PS&gt; </span><span class="c">Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow</span>
+<span class="ps">PS&gt; </span><span class="c">Get-NetFirewallRule -Direction Inbound -Enabled True -Action Allow | Select DisplayName,Profile</span>  <span class="cm"># what is allowed in</span>
+<span class="ps">PS&gt; </span><span class="c">New-NetFirewallRule -DisplayName &quot;Block Telnet In&quot; -Direction Inbound -Protocol TCP -LocalPort 23 -Action Block</span>
+<span class="ps">PS&gt; </span><span class="c">Remove-NetFirewallRule -DisplayName &quot;Block Telnet In&quot;</span>
+<span class="ps">PS&gt; </span><span class="c">Set-NetFirewallProfile -Profile Public -LogBlocked True</span>  <span class="cm"># log dropped packets (pfirewall.log)</span>
+<span class="ps">C:\&gt; </span><span class="c">netsh advfirewall show allprofiles</span>  <span class="cm"># same check with the classic tool</span>
+<span class="ps">C:\&gt; </span><span class="c">netsh advfirewall set allprofiles state on</span></code></pre>
+<h3>Name resolution, ARP and open ports</h3>
+<table>
+<tr><th>Item</th><th>Command / path</th><th>Look for</th></tr>
+<tr><td>Hosts file</td><td><code>type C:\Windows\System32\drivers\etc\hosts</code></td><td>Overrides DNS. Malware adds entries to redirect or block sites. Only comments and <code>localhost</code> are normal</td></tr>
+<tr><td>ARP cache</td><td><code>arp -a</code></td><td>IP-to-MAC table. Two IPs with the same MAC can mean ARP spoofing. Reset: <code>arp -d *</code></td></tr>
+<tr><td>DNS cache</td><td><code>ipconfig /displaydns</code>, <code>ipconfig /flushdns</code></td><td>Suspicious domains</td></tr>
+<tr><td>Listening ports</td><td><code>netstat -ano | findstr LISTENING</code></td><td>Any port you cannot explain; map the PID with <code>Get-Process -Id &lt;pid&gt;</code></td></tr>
+</table>
+<h3>Disable risky legacy features</h3>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">Get-SmbServerConfiguration | Select EnableSMB1Protocol,RequireSecuritySignature</span>
+<span class="ps">PS&gt; </span><span class="c">Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force</span>  <span class="cm"># SMBv1 (EternalBlue-era)</span>
+<span class="ps">PS&gt; </span><span class="c">Set-ItemProperty &#x27;HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server&#x27; -Name fDenyTSConnections -Value 1</span>  <span class="cm"># turn RDP off if unused</span>
+<span class="ps">PS&gt; </span><span class="c">New-Item &#x27;HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient&#x27; -Force | Out-Null</span>
+<span class="ps">PS&gt; </span><span class="c">Set-ItemProperty &#x27;HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient&#x27; -Name EnableMulticast -Value 0</span>  <span class="cm"># disable LLMNR (spoofable name lookups)</span></code></pre>
+<p>If RDP is needed: keep <em>Network Level Authentication</em> on, allow only specific users, and never expose 3389 to the internet.</p>
+
+
+<h2 id="apps">4. Application management</h2>
+<h3>Microsoft Defender Antivirus</h3>
+<p>Keep real-time protection and cloud protection on. Review <strong>exclusions</strong>: anything excluded is never scanned, so attackers (and careless admins) use them to hide malware. GUI: <em>Windows Security &rarr; Virus &amp; threat protection &rarr; Manage settings &rarr; Exclusions</em>.</p>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">Get-MpComputerStatus | Select AMServiceEnabled,RealTimeProtectionEnabled,AntivirusSignatureLastUpdated</span>
+<span class="ps">PS&gt; </span><span class="c">Get-MpPreference | Select ExclusionPath,ExclusionExtension,ExclusionProcess</span>  <span class="cm"># audit exclusions</span>
+<span class="ps">PS&gt; </span><span class="c">Remove-MpPreference -ExclusionExtension &quot;.xyz&quot;</span>  <span class="cm"># remove a risky exclusion</span>
+<span class="ps">PS&gt; </span><span class="c">Set-MpPreference -DisableRealtimeMonitoring $false -PUAProtection Enabled -MAPSReporting Advanced -EnableNetworkProtection Enabled</span>
+<span class="ps">PS&gt; </span><span class="c">Update-MpSignature ; Start-MpScan -ScanType QuickScan</span></code></pre>
+<p>Also keep <strong>Tamper Protection</strong> on (Windows Security &rarr; Virus &amp; threat protection settings) and SmartScreen enabled.</p>
+<h3>Microsoft Office and email</h3>
+<p>Macros in documents from the internet are a classic malware route. Block them with a policy (the room runs a hardening batch file that does this):</p>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">New-Item &#x27;HKCU:\Software\Policies\Microsoft\Office\16.0\Word\Security&#x27; -Force | Out-Null</span>
+<span class="ps">PS&gt; </span><span class="c">Set-ItemProperty &#x27;HKCU:\Software\Policies\Microsoft\Office\16.0\Word\Security&#x27; -Name blockcontentexecutionfrominternet -Value 1</span>  <span class="cm"># block macros from files from the internet</span>
+<span class="ps">PS&gt; </span><span class="c">Set-ItemProperty &#x27;HKCU:\Software\Policies\Microsoft\Office\16.0\Word\Security&#x27; -Name VBAWarnings -Value 4</span>  <span class="cm"># 4 = disable all macros without notification</span></code></pre>
+<p>Repeat for Excel and PowerPoint (same path with <code>Excel</code> / <code>PowerPoint</code>). <strong>Phishing rule:</strong> never open an unexpected attachment from an unknown sender, even on a personal PC; verify out of band and report it.</p>
+<h3>Reduce what is installed</h3>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">Get-AppxPackage | Select Name</span>  <span class="cm"># store apps</span>
+<span class="ps">PS&gt; </span><span class="c">Get-Package | Select Name,Version</span>  <span class="cm"># installed software</span>
+<span class="ps">PS&gt; </span><span class="c">winget list</span>  <span class="cm"># same, via winget</span></code></pre>
+<p>Uninstall what you do not use, install only from trusted sources, and consider <strong>AppLocker</strong> or <strong>WDAC</strong> (allow-list of what may run); inspect with <code>Get-AppLockerPolicy -Effective -Xml</code>.</p>
+
+
+<h2 id="storage">5. Storage management</h2>
+<h3>BitLocker (full-disk encryption)</h3>
+<p>Protects data if a laptop or disk is lost or stolen. Needs a TPM for silent unlock (check <code>Get-Tpm</code>); available on Pro/Enterprise/Education (Home has "device encryption"). The <strong>recovery key</strong> (a long numeric password) unlocks the drive if the TPM or PIN fails, so <strong>never store it on the machine it protects</strong> or on the same unencrypted disk. Keep it in Active Directory / Entra ID, a Microsoft account, a password manager, or printed in a safe.</p>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">Get-BitLockerVolume | Select MountPoint,VolumeStatus,ProtectionStatus,EncryptionMethod</span>
+<span class="ps">C:\&gt; </span><span class="c">manage-bde -status C:</span>
+<span class="ps">PS&gt; </span><span class="c">Enable-BitLocker -MountPoint C: -EncryptionMethod XtsAes256 -UsedSpaceOnly -TpmProtector</span>
+<span class="ps">PS&gt; </span><span class="c">Add-BitLockerKeyProtector -MountPoint C: -RecoveryPasswordProtector</span>  <span class="cm"># creates the recovery key</span>
+<span class="ps">C:\&gt; </span><span class="c">manage-bde -protectors -get C:</span>  <span class="cm"># show the key protector IDs and recovery password</span>
+<span class="ps">PS&gt; </span><span class="c">Backup-BitLockerKeyProtector -MountPoint C: -KeyProtectorId &quot;{ID}&quot;</span>  <span class="cm"># back up to Active Directory</span>
+<span class="ps">PS&gt; </span><span class="c">Suspend-BitLocker -MountPoint C: -RebootCount 1</span>  <span class="cm"># pause for one reboot (firmware/BIOS updates)</span></code></pre>
+<h3>Backups and removable media</h3>
+<table>
+<tr><th>Do</th><th>How</th></tr>
+<tr><td>Follow 3-2-1</td><td>3 copies, 2 media types, 1 offline/off-site. Backups are a ransomware target, so keep one disconnected</td></tr>
+<tr><td>Protect backup files</td><td>Restrict who can read them: <code>icacls D:\Backups</code>. Treat a backup (any extension) as sensitive as the original. Encrypt the volume</td></tr>
+<tr><td>Removable drives</td><td>BitLocker To Go: <code>manage-bde -on E: -Password</code>; disable autorun; GPO can deny write access to unencrypted USB</td></tr>
+<tr><td>Secure deletion</td><td><code>cipher /w:C:\</code> overwrites free space after deleting sensitive files</td></tr>
+<tr><td>Check shadow copies</td><td><code>vssadmin list shadows</code></td></tr>
+</table>
+
+
+<h2 id="updates">6. Updating Windows</h2>
+<p>Most breaches use bugs that already have a patch. Keep Windows, Office, browsers and drivers current and stay on a <strong>supported</strong> version (Windows 10 reached end of support on 14 October 2025; only paid ESU gets security fixes).</p>
+<pre class="term"><code><span class="ps">C:\&gt; </span><span class="c">winver</span>  <span class="cm"># edition and build</span>
+<span class="ps">C:\&gt; </span><span class="c">systeminfo | findstr /B /C:&quot;OS Name&quot; /C:&quot;OS Version&quot;</span>
+<span class="ps">PS&gt; </span><span class="c">Get-HotFix | Sort InstalledOn -Descending | Select -First 10</span>  <span class="cm"># latest installed updates (KB numbers)</span>
+<span class="ps">PS&gt; </span><span class="c">Get-HotFix -Id KB5034441</span>  <span class="cm"># is a specific patch installed?</span></code></pre>
+<table>
+<tr><th>Topic</th><th>Key points</th></tr>
+<tr><td>Where to update</td><td>Settings &rarr; Windows Update; enterprises use <strong>WSUS</strong>, Intune or Configuration Manager with test rings, then broad rollout</td></tr>
+<tr><td>Patch Tuesday</td><td>Microsoft ships security updates on the second Tuesday of each month</td></tr>
+<tr><td>CVE</td><td>Public ID for one flaw (<code>CVE-YEAR-NUMBER</code>). Look it up in the <a href="https://nvd.nist.gov/">NVD</a></td></tr>
+<tr><td>CVSS score</td><td>0-10 severity: <em>Low</em> 0.1-3.9, <em>Medium</em> 4.0-6.9, <em>High</em> 7.0-8.9, <em>Critical</em> 9.0-10.0</td></tr>
+<tr><td>Prioritise by</td><td>CVSS <em>plus</em> exploited-in-the-wild (<a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a>) <em>plus</em> exposure (internet-facing first)</td></tr>
+</table>
+
+
+<h2 id="logs">Logging and quick wins</h2>
+<p>Turn on the logs that let you investigate, and a few high-value settings.</p>
+<pre class="term"><code><span class="ps">C:\&gt; </span><span class="c">auditpol /get /category:*</span>  <span class="cm"># current audit policy</span>
+<span class="ps">C:\&gt; </span><span class="c">auditpol /set /subcategory:&quot;Logon&quot; /success:enable /failure:enable</span>
+<span class="ps">C:\&gt; </span><span class="c">auditpol /set /subcategory:&quot;Process Creation&quot; /success:enable</span>  <span class="cm"># event 4688</span>
+<span class="ps">PS&gt; </span><span class="c">New-Item &#x27;HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging&#x27; -Force | Out-Null</span>
+<span class="ps">PS&gt; </span><span class="c">Set-ItemProperty &#x27;HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging&#x27; -Name EnableScriptBlockLogging -Value 1</span>  <span class="cm"># log PowerShell code (event 4104)</span>
+<span class="ps">C:\&gt; </span><span class="c">wevtutil sl Security /ms:209715200</span>  <span class="cm"># raise the Security log size to 200 MB</span></code></pre>
+<p>Later steps (test first): LSA protection (<code>HKLM\SYSTEM\CurrentControlSet\Control\Lsa</code>, <code>RunAsPPL = 1</code>), Credential Guard, Attack Surface Reduction rules (<code>Add-MpPreference -AttackSurfaceReductionRules_Ids &lt;GUID&gt; -AttackSurfaceReductionRules_Actions AuditMode</code>), and the Microsoft security baselines / CIS Benchmark for Windows.</p>
+
+
+<h2 id="checklist">Hardening checklist</h2>
+<ol>
+<li>Daily work as a standard user; few admins; Guest disabled; built-in Administrator renamed or disabled; LAPS for local admin passwords.</li>
+<li>UAC on (default or higher); strong password and lockout policy; MFA where possible.</li>
+<li>Firewall on in all three profiles, inbound blocked by default, no unexplained listening ports.</li>
+<li>Hosts file and ARP table look clean; SMBv1, LLMNR and unused RDP off.</li>
+<li>Defender on with Tamper Protection; no suspicious exclusions; Office macros from the internet blocked.</li>
+<li>Unneeded services and apps removed; allow-listing (AppLocker/WDAC) where practical.</li>
+<li>BitLocker on; recovery key stored <em>away</em> from the machine; backups encrypted, access-controlled and one kept offline.</li>
+<li>Windows and apps patched on a schedule, supported OS version, patches prioritised by CVSS and exploitation.</li>
+<li>Audit policy and PowerShell logging on, logs large enough and reviewed.</li>
+</ol>
+
+
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://tryhackme.com/room/microsoftwindowshardening">TryHackMe: Microsoft Windows Hardening</a> (premium room; prerequisite: Windows Fundamentals 1-3)</li>
+<li>Community write-up used to map the room's tasks: <a href="https://cipherssecurity.com/tryhackme-microsoft-windows-hardening/">CiphersSecurity</a>; TryHackMe's blog <a href="https://tryhackme.com/resources/blog/how-to-practise-windows-security-hardening-step-by-step">How to practise Windows security hardening</a></li>
+<li><a href="https://www.cyber.gov.au/resources-business-and-government/maintaining-devices-and-systems/system-hardening-and-administration/system-hardening/hardening-microsoft-windows-10-and-windows-11-workstations">ACSC: Hardening Windows 10 and 11 workstations</a>, <a href="https://www.cisecurity.org/cis-benchmarks">CIS Benchmarks</a>, <a href="https://learn.microsoft.com/en-us/windows/security/">Microsoft Windows security documentation</a></li>
+<li><a href="https://nvd.nist.gov/">NVD</a> (CVE / CVSS) and <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA Known Exploited Vulnerabilities</a></li>
+</ul>
+<p>The room teaches the concepts and points you at settings in the GUI (services, registry, UAC, firewall, Defender exclusions, BitLocker keys, CVSS). The PowerShell equivalents, password and lockout values, registry settings and logging are standard practice from Microsoft documentation and hardening guides, added so this works as a complete practice sheet. Test on a lab VM first. Written in my own words; the room's flags and quiz answers are intentionally left out.</p>
+
+
+<h2 id="tut1">Tutorial 1: Audit a fresh Windows install in ten minutes</h2>
+<p>Run in an elevated PowerShell on a lab VM. Each line answers one hardening question.</p>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">Get-LocalUser | Select Name,Enabled</span>  <span class="cm"># unexpected or enabled Guest/old accounts?</span>
+<span class="ps">PS&gt; </span><span class="c">Get-LocalGroupMember Administrators</span>  <span class="cm"># who is admin?</span>
+<span class="ps">PS&gt; </span><span class="c">Get-NetFirewallProfile | Select Name,Enabled,DefaultInboundAction</span>  <span class="cm"># firewall on, inbound blocked?</span>
+<span class="ps">PS&gt; </span><span class="c">Get-MpPreference | Select ExclusionPath,ExclusionExtension</span>  <span class="cm"># any exclusions?</span>
+<span class="ps">PS&gt; </span><span class="c">Get-SmbServerConfiguration | Select EnableSMB1Protocol</span>  <span class="cm"># should be False</span>
+<span class="ps">PS&gt; </span><span class="c">Get-BitLockerVolume | Select MountPoint,ProtectionStatus</span>  <span class="cm"># encrypted?</span>
+<span class="ps">PS&gt; </span><span class="c">Get-HotFix | Sort InstalledOn -Descending | Select -First 3</span>  <span class="cm"># recently patched?</span>
+<span class="ps">PS&gt; </span><span class="c">Get-NetTCPConnection -State Listen | Select LocalAddress,LocalPort,OwningProcess</span>  <span class="cm"># what listens?</span>
+<span class="ps">C:\&gt; </span><span class="c">net accounts</span>  <span class="cm"># password and lockout policy</span></code></pre>
+<p>Write down every "no": that is your to-do list. Fix the top three and re-run.</p>
+
+
+<h2 id="tut2">Tutorial 2: Lock down accounts and passwords</h2>
+<ol>
+<li><strong>List and trim.</strong>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">Get-LocalUser | Select Name,Enabled</span>
+<span class="ps">PS&gt; </span><span class="c">Disable-LocalUser -Name Guest</span>
+<span class="ps">PS&gt; </span><span class="c">Get-LocalGroupMember Administrators</span></code></pre></li>
+<li><strong>Demote a non-admin</strong> who is in Administrators: <code>Remove-LocalGroupMember -Group Administrators -Member &lt;user&gt;</code>.</li>
+<li><strong>Set the policy.</strong>
+<pre class="term"><code><span class="ps">C:\&gt; </span><span class="c">net accounts /minpwlen:12 /maxpwage:90 /uniquepw:5</span>
+<span class="ps">C:\&gt; </span><span class="c">net accounts /lockoutthreshold:5 /lockoutduration:15 /lockoutwindow:15</span></code></pre></li>
+<li><strong>Verify and test.</strong> <code>net accounts</code> shows the new values. Sign out and fail the password five times on a test user: the account locks for 15 minutes (<code>net user &lt;user&gt;</code> shows "Account active").</li>
+<li><strong>Check the evidence.</strong> <code>Get-WinEvent -FilterHashtable @{LogName=&#x27;Security&#x27;;Id=4740} -MaxEvents 5</code> lists lockouts (needs audit policy for account lockout).</li>
+</ol>
+
+
+<h2 id="tut3">Tutorial 3: Default-block inbound and prove it</h2>
+<ol>
+<li><strong>Baseline.</strong> <code>Get-NetFirewallProfile | Select Name,Enabled,DefaultInboundAction</code>.</li>
+<li><strong>Enforce.</strong>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True -DefaultInboundAction Block</span>
+<span class="ps">PS&gt; </span><span class="c">New-NetFirewallRule -DisplayName &quot;Block Telnet In&quot; -Direction Inbound -Protocol TCP -LocalPort 23 -Action Block</span></code></pre></li>
+<li><strong>Test from another machine</strong> (your lab network): <code>nmap -Pn -p 23,135,445,3389 &lt;windows-ip&gt;</code>. Blocked ports show <em>filtered</em>.</li>
+<li><strong>Watch the logs.</strong> <code>Set-NetFirewallProfile -Profile Public -LogBlocked True</code>, then read <code>%systemroot%\system32\LogFiles\Firewall\pfirewall.log</code>.</li>
+<li><strong>Undo a test rule.</strong> <code>Remove-NetFirewallRule -DisplayName &quot;Block Telnet In&quot;</code>.</li>
+</ol>
+
+
+<h2 id="tut4">Tutorial 4: BitLocker and the recovery key, done safely</h2>
+<p>Use a VM with a virtual TPM, or a spare data drive.</p>
+<ol>
+<li><strong>Check readiness.</strong>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">Get-Tpm | Select TpmPresent,TpmReady</span>
+<span class="ps">PS&gt; </span><span class="c">Get-BitLockerVolume | Select MountPoint,ProtectionStatus</span></code></pre></li>
+<li><strong>Encrypt and create the recovery key.</strong>
+<pre class="term"><code><span class="ps">PS&gt; </span><span class="c">Enable-BitLocker -MountPoint C: -EncryptionMethod XtsAes256 -UsedSpaceOnly -TpmProtector</span>
+<span class="ps">PS&gt; </span><span class="c">Add-BitLockerKeyProtector -MountPoint C: -RecoveryPasswordProtector</span></code></pre></li>
+<li><strong>Read the key once and store it away from the PC</strong> (password manager, AD / Entra ID, printed): <code>manage-bde -protectors -get C:</code>. Then make sure no copy sits in <code>Documents</code>, <code>Desktop</code> or on the same disk.</li>
+<li><strong>Verify.</strong> <code>manage-bde -status C:</code> shows <em>Conversion Status</em> and <em>Protection On</em>. Reboot to confirm it unlocks.</li>
+<li><strong>Hunt for leaks.</strong> Search for stray keys: <code>Get-ChildItem C:\Users -Recurse -Include *.txt,*.bek -ErrorAction SilentlyContinue | Select-String -Pattern &#x27;\d{6}-\d{6}-\d{6}&#x27;</code>.</li>
+</ol>
+
+
+</main>
+<aside id="toc" aria-label="Table of contents"></aside>
+<script>
+(function () {
+  var heads = Array.prototype.slice.call(document.querySelectorAll("main h2[id], main h3[id]"));
+  var toc = document.getElementById("toc");
+  if (!heads.length || !toc) return;
+
+  toc.innerHTML = '<a class="back" href="/writeups">&larr; Back to Write Ups</a>' +
+    '<div class="title">Contents</div>' +
+    '<input type="search" placeholder="Filter sections..." aria-label="Filter sections">' +
+    '<div class="list"></div>';
+  var list = toc.querySelector(".list");
+  var input = toc.querySelector("input");
+
+  var links = [], groups = [], tutorials = false;
+  function addGroup(label) {
+    var g = document.createElement("div"); g.className = "group"; g.textContent = label;
+    list.appendChild(g); groups.push(g); return g;
+  }
+  addGroup("Reference");
+  heads.forEach(function (h) {
+    if (!tutorials && /^Tutorial/i.test(h.textContent)) { tutorials = true; addGroup("Tutorials"); }
+    var a = document.createElement("a");
+    a.className = "item" + (h.tagName === "H3" ? " sub" : ""); a.href = "#" + h.id; a.textContent = h.textContent.replace(/\s+/g, " ").trim();
+    list.appendChild(a); links.push({ a: a, h: h });
+  });
+  var empty = document.createElement("div"); empty.className = "empty"; empty.textContent = "No matching section.";
+  list.appendChild(empty);
+  // adjustable sidebar width (drag the right edge; arrows resize, double-click resets)
+  (function () {
+    var MIN = 220, DEF = 280, KEY = "writeups-toc-width", root = document.documentElement;
+    function max() { return Math.max(MIN, Math.min(520, Math.round(window.innerWidth * 0.45))); }
+    function clamp(w) { return Math.max(MIN, Math.min(max(), Math.round(w))); }
+    var width = DEF;
+    try { var saved = parseInt(localStorage.getItem(KEY), 10); if (saved) width = saved; } catch (e) {}
+    function apply(w, save) {
+      width = clamp(w);
+      root.style.setProperty("--toc-w", width + "px");
+      handle.setAttribute("aria-valuenow", width);
+      if (save) { try { localStorage.setItem(KEY, width); } catch (e) {} }
+    }
+    var handle = document.createElement("div");
+    handle.className = "resizer"; handle.setAttribute("role", "separator");
+    handle.setAttribute("aria-orientation", "vertical"); handle.setAttribute("aria-label", "Resize sidebar");
+    handle.setAttribute("aria-valuemin", MIN); handle.setAttribute("aria-valuemax", max());
+    handle.tabIndex = 0; handle.title = "Drag to resize (double-click to reset)";
+    toc.appendChild(handle);
+    apply(width, false);
+    handle.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); handle.setPointerCapture(e.pointerId); root.classList.add("toc-resizing");
+    });
+    handle.addEventListener("pointermove", function (e) {
+      if (handle.hasPointerCapture(e.pointerId)) apply(e.clientX, false);
+    });
+    function stop(e) {
+      if (!handle.hasPointerCapture(e.pointerId)) return;
+      handle.releasePointerCapture(e.pointerId); root.classList.remove("toc-resizing"); apply(width, true);
+    }
+    handle.addEventListener("pointerup", stop); handle.addEventListener("pointercancel", stop);
+    handle.addEventListener("dblclick", function () { apply(DEF, true); });
+    handle.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") { apply(width - 20, true); e.preventDefault(); }
+      else if (e.key === "ArrowRight") { apply(width + 20, true); e.preventDefault(); }
+      else if (e.key === "Home") { apply(MIN, true); e.preventDefault(); }
+      else if (e.key === "End") { apply(max(), true); e.preventDefault(); }
+    });
+    window.addEventListener("resize", function () { handle.setAttribute("aria-valuemax", max()); apply(width, false); });
+  })();
+  // small screens: floating "Contents" button opens the sidebar as a drawer
+  (function () {
+    var root = document.documentElement;
+    var btn = document.createElement("button");
+    btn.id = "toc-btn"; btn.type = "button"; btn.setAttribute("aria-controls", "toc"); btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = "&#9776; Contents";
+    var back = document.createElement("div"); back.id = "toc-backdrop";
+    document.body.appendChild(btn); document.body.appendChild(back);
+    function setOpen(o) { root.classList.toggle("toc-open", o); btn.setAttribute("aria-expanded", o ? "true" : "false"); }
+    btn.addEventListener("click", function () { setOpen(!root.classList.contains("toc-open")); });
+    back.addEventListener("click", function () { setOpen(false); });
+    toc.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a.item")) setOpen(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+    window.addEventListener("resize", function () { if (window.innerWidth >= 1000) setOpen(false); });
+  })();
+  document.documentElement.classList.add("has-toc");
+
+  input.addEventListener("input", function () {
+    var q = input.value.trim().toLowerCase(), shown = 0;
+    links.forEach(function (l) {
+      var ok = !q || l.a.textContent.toLowerCase().indexOf(q) !== -1;
+      l.a.style.display = ok ? "" : "none"; if (ok) shown++;
+    });
+    groups.forEach(function (g) { g.style.display = q ? "none" : ""; });
+    empty.style.display = shown ? "none" : "block";
+  });
+
+  // highlight the section currently being read
+  var current = null, ticking = false;
+  function update() {
+    ticking = false;
+    var pick = links[0];
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].h.getBoundingClientRect().top <= 80) pick = links[i]; else break;
+    }
+    if (pick === current) return;
+    if (current) current.a.classList.remove("active");
+    current = pick; current.a.classList.add("active");
+    var r = current.a.getBoundingClientRect(), lr = list.getBoundingClientRect();
+    if (r.top < lr.top || r.bottom > lr.bottom) current.a.scrollIntoView({ block: "center" });
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
+</body>
+</html>

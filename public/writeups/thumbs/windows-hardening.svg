@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 40 800 450" width="800" height="450" font-family="Consolas, 'Cascadia Mono', 'Courier New', monospace">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8590c"/><stop offset="1" stop-color="#7a2410"/></linearGradient>
+<linearGradient id="ac" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0e0"/><stop offset="1" stop-color="#ffc08a"/></linearGradient>
+<radialGradient id="gl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffb066" stop-opacity=".55"/><stop offset="1" stop-color="#ffb066" stop-opacity="0"/></radialGradient>
+<pattern id="gr" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ffd2a8" stroke-opacity=".28"/></pattern>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/><rect width="800" height="600" fill="url(#gr)"/>
+<circle cx="580" cy="260" r="260" fill="url(#gl)"/>
+<g transform="translate(60 8) scale(.85)">
+<rect x="70" y="110" width="520" height="350" rx="14" fill="#0a1220" stroke="#2f4a73" stroke-width="2"/>
+<path d="M70 154V124a14 14 0 0 1 14-14H576a14 14 0 0 1 14 14V154Z" fill="#12213a"/>
+<circle cx="96" cy="132" r="6" fill="#ef4444"/><circle cx="118" cy="132" r="6" fill="#eab308"/><circle cx="140" cy="132" r="6" fill="#22c55e"/>
+<text x="330" y="137" text-anchor="middle" font-size="15" fill="#9fb8d8">Administrator: PowerShell</text>
+<text x="120" y="200" font-size="19" fill="#7aa7ff">PS&gt; <tspan fill="#8ae234">Get-NetFirewallProfile</tspan></text>
+<text x="120" y="232" font-size="18" fill="#34e2e2">Public   Enabled: True</text>
+<text x="120" y="278" font-size="19" fill="#7aa7ff">PS&gt; <tspan fill="#8ae234">Get-BitLockerVolume</tspan></text>
+<text x="120" y="310" font-size="18" fill="#fce94f">ProtectionStatus: On</text>
+<text x="120" y="356" font-size="19" fill="#7aa7ff">PS&gt; <tspan fill="#8ae234">net accounts</tspan></text>
+<text x="120" y="388" font-size="18" fill="#34e2e2">Lockout threshold: 5</text>
+<rect x="120" y="408" width="12" height="22" fill="#ff9a4d"/>
+<g transform="translate(520 190)">
+<path d="M110 0 L215 40 V150 C215 230 165 280 110 305 C55 280 5 230 5 150 V40 Z" fill="#0b1220" stroke="url(#ac)" stroke-width="8" stroke-linejoin="round"/>
+<g fill="url(#ac)"><path d="M55 95 L103 88 V138 H55Z"/><path d="M113 87 L165 79 V138 H113Z"/><path d="M55 148 H103 V200 L55 193Z"/><path d="M113 148 H165 V209 L113 201Z"/></g>
+</g>
+<text x="400" y="540" text-anchor="middle" font-size="30" fill="#fff3e6" font-weight="bold">PATCH · LOCK · ENCRYPT</text>
+</g>
+</svg>
