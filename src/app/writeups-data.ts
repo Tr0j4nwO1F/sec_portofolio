@@ -66,6 +66,16 @@ const ALL_WRITEUPS: Writeup[] = [
   },
   {
     tag: "AI",
+    title: "Securing the AI Supply Chain: Cheat Sheet & Tutorials",
+    description:
+      "Pickle and Lambda-layer attacks, Fickling and ModelScan, SafeTensors, checksums, dependency audits and SBOMs — with five hands-on tutorials.",
+    href: "/writeups/securing-ai-supply-chain-cheat-sheet.html",
+    preview: "/writeups/thumbs/ai-supply-chain.svg",
+    date: "2026-12-29",
+    category: "cheatsheet",
+  },
+  {
+    tag: "AI",
     title: "The AI Prompt Cheat Sheet",
     description:
       "Prompt injection and system-prompt extraction: a ready-to-use payload, why it works, variants to try, and how to defend against it.",
