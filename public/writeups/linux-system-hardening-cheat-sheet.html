@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux System Hardening cheat sheet</title>
+<style>
+:root { --bg:#fff; --text:#111a24; --muted:#3d4858; --accent:#075e64; --line:#c5cfda; --code:#e6edf3; --code-text:#0a4a50; }
+@media (prefers-color-scheme: dark) { :root { --bg:#04070b; --text:#f4f8fc; --muted:#c8d3df; --accent:#66e3e9; --line:#3b4a5c; --code:#0f1823; --code-text:#bff4f6; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+main { max-width:1180px; margin:auto; padding:32px 20px 48px; }
+h1 { margin:0; font-size:2rem; }
+header p, dd { color:var(--muted); }
+header p { margin:4px 0 16px; }
+nav { display:flex; flex-wrap:wrap; gap:4px 16px; }
+a { color:var(--accent); }
+h2 { margin:40px 0 8px; font-size:1.3rem; color:var(--accent); border-bottom:2px solid var(--accent); padding-bottom:4px; }
+dl { margin:0; }
+dl div { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:4px 20px; padding:8px 0; border-bottom:1px solid var(--line); break-inside:avoid; }
+dt, dd { margin:0; }
+code { font-family:"Cascadia Mono", Consolas, monospace; font-size:.88em; color:var(--code-text); background:var(--code); border:1px solid var(--line); border-radius:4px; padding:1px 5px; overflow-wrap:anywhere; }
+dt code { display:block; width:fit-content; max-width:100%; white-space:pre-wrap; }
+dt code + code { margin-top:4px; }
+pre { margin:10px 0; padding:12px 16px; background:var(--code); border:1px solid var(--line); border-radius:6px; overflow-x:auto; font-size:.88em; }
+pre code { background:none; border:0; padding:0; overflow-wrap:normal; color:inherit; }
+h3 { margin:24px 0 4px; font-size:1.05rem; color:var(--text); }
+ol { padding-left:22px; } ol li { margin:6px 0; }
+table { width:100%; border-collapse:collapse; margin:8px 0; font-size:.93em; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--text); font-weight:700; border-bottom:2px solid var(--line); }
+pre.term { background:#05080c; color:#e6e9e3; border:1px solid #3b4a5c; line-height:1.55; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+pre.term code { color:inherit; }
+.term .ps { color:#8ae234; user-select:none; -webkit-user-select:none; } .term .ps b { color:#fff; }
+.term .c { color:#8ae234; font-weight:bold; } .term .sudo { color:#fce94f; font-weight:bold; }
+.term .o { color:#34e2e2; } .term .str { color:#fce94f; } .term .v { color:#ad7fa8; }
+.term .op { color:#ef2929; } .term .kw { color:#ad7fa8; font-weight:bold; }
+.term .p { color:#729fcf; } .term .cm { color:#a2adb9; font-style:italic; }
+.term .ph { color:#fcaf3e; }
+.term .sec { color:#34e2e2; font-weight:bold; } .term .key { color:#729fcf; }
+@media (max-width:620px) { dl div { grid-template-columns:1fr; } }
+
+.note { margin:16px 0; padding:4px 16px; border-left:3px solid var(--accent); background:var(--code); border-radius:0 6px 6px 0; }
+.note h3 { margin-top:4px; }
+
+/* ---- sidebar table of contents (built by the script at the bottom) ---- */
+html { scroll-behavior:smooth; }
+h2 { scroll-margin-top:16px; }
+h3.sub { scroll-margin-top:16px; margin:36px 0 8px; font-size:1.2rem; color:var(--text); border-bottom:1px solid var(--accent); padding-bottom:4px; }
+#toc a.item.sub { margin-left:14px; font-size:.84rem; }
+#toc { display:none; }
+@media (min-width:1000px) {
+  html.has-toc body { padding-left:var(--toc-w,280px); }
+  html.has-toc header nav { display:none; }
+  html.has-toc #toc { display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; width:var(--toc-w,280px); padding:18px 14px 14px; border-right:1px solid var(--line); background:var(--bg); z-index:10; }
+  #toc .resizer { position:absolute; top:0; right:-4px; bottom:0; width:9px; cursor:col-resize; touch-action:none; z-index:11; }
+  #toc .resizer::after { content:""; position:absolute; top:0; bottom:0; left:4px; width:2px; background:var(--accent); opacity:0; transition:opacity .15s; }
+  #toc .resizer:hover::after, #toc .resizer:focus-visible::after, html.toc-resizing #toc .resizer::after { opacity:.8; }
+  #toc .resizer:focus-visible { outline:none; }
+  html.toc-resizing, html.toc-resizing * { cursor:col-resize !important; user-select:none !important; }
+}
+#toc .back { font-size:.85rem; text-decoration:none; margin-bottom:10px; }
+#toc .back:hover { text-decoration:underline; }
+#toc .title { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:6px 2px 8px; }
+#toc input { width:100%; padding:7px 10px; margin-bottom:10px; font:inherit; font-size:.88rem; color:var(--text); background:var(--code); border:1px solid var(--line); border-radius:6px; outline:none; }
+#toc input:focus { border-color:var(--accent); }
+#toc .list { overflow-y:auto; flex:1; margin:0 -6px; padding:0 6px; }
+#toc .group { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:14px 0 4px 8px; }
+#toc a.item { display:block; padding:6px 8px; border-left:2px solid transparent; border-radius:0 5px 5px 0; color:var(--text); opacity:.82; text-decoration:none; font-size:.88rem; line-height:1.35; }
+#toc a.item:hover { opacity:1; background:var(--code); }
+#toc a.item.active { opacity:1; color:var(--accent); border-left-color:var(--accent); background:var(--code); font-weight:600; }
+#toc .empty { color:var(--muted); font-size:.85rem; padding:6px 8px; display:none; }
+/* ---- small screens: drawer sidebar, scrollable tables, tighter spacing ---- */
+#toc-btn, #toc-backdrop { display:none; }
+@media (max-width:999px) {
+  html.has-toc header nav { display:none; }
+  html.has-toc #toc { display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; width:min(86vw,320px); padding:18px 14px 14px; border-right:1px solid var(--line); background:var(--bg); z-index:30; transform:translateX(-105%); visibility:hidden; transition:transform .2s ease, visibility 0s .2s; }
+  html.toc-open #toc { transform:none; visibility:visible; transition:transform .2s ease; }
+  #toc .resizer { display:none; }
+  html.has-toc #toc-btn { display:flex; align-items:center; gap:6px; position:fixed; right:14px; bottom:14px; z-index:25; padding:10px 16px; border:1px solid var(--accent); border-radius:999px; background:var(--bg); color:var(--accent); font:600 .9rem "Segoe UI", system-ui, sans-serif; box-shadow:0 4px 16px rgba(0,0,0,.4); cursor:pointer; }
+  html.toc-open #toc-backdrop { display:block; position:fixed; inset:0; z-index:29; background:rgba(0,0,0,.55); }
+  html.toc-open { overflow:hidden; }
+}
+@media (max-width:700px) {
+  main { padding:20px 14px 80px; }
+  h1 { font-size:1.6rem; }
+  h2 { font-size:1.2rem; margin-top:32px; }
+  table { display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  th, td { padding:6px 8px; }
+  pre { padding:10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } #toc { transition:none !important; } }
+@media print {
+  #toc { display:none !important; }
+  html.has-toc body { padding-left:0; }
+  :root { --bg:#fff; --text:#000; --muted:#333; --accent:#075e64; --line:#ccc; --code:#f1f3f5; --code-text:#000; }
+  body { font-size:11px; }
+  main { padding:0; max-width:none; }
+  nav { display:none; }
+  pre { white-space:pre-wrap; }
+  h2 { margin-top:16px; break-after:avoid; }
+}
+</style>
+</head>
+<body>
+
+<main>
+<header>
+  <h1>Linux System Hardening cheat sheet</h1>
+  <p>Harden a Linux system layer by layer: boot, disk, firewall, SSH, accounts, services, updates and logs. Built from TryHackMe's <em>Linux System Hardening</em> room plus standard CIS-style practice, with copy-paste commands and short hands-on tutorials (sources at the bottom). Use only on systems and labs you are authorized to change.</p>
+  <nav>
+    <a href="#map">Room map and mindset</a>
+    <a href="#physical">Physical security and boot</a>
+    <a href="#disk">Partitions and disk encryption</a>
+    <a href="#firewall">Firewall</a>
+    <a href="#ssh">Remote access (SSH)</a>
+    <a href="#accounts">User accounts</a>
+    <a href="#services">Software and services</a>
+    <a href="#updates">Update and upgrade policy</a>
+    <a href="#logs">Logs and auditing</a>
+    <a href="#extras">Beyond the room: kernel, files, Lynis</a>
+    <a href="#checklist">Hardening checklist</a>
+    <a href="#sources">Sources</a>
+    <a href="#tut1">Tutorials</a>
+  </nav>
+</header>
+
+<h2 id="map">Room map and mindset</h2>
+<p>Hardening = reduce attack surface, then make what remains hard to abuse and easy to audit. The room walks through eight layers, outside in:</p>
+<table>
+<tr><th>Layer</th><th>Goal</th><th>Key tools / files</th></tr>
+<tr><td><strong>1. Physical</strong></td><td>Boot access = root access, so lock the boot path</td><td>BIOS/UEFI password, GRUB password (<code>grub2-mkpasswd-pbkdf2</code>)</td></tr>
+<tr><td><strong>2. Disk</strong></td><td>Protect data at rest, contain mounts</td><td>LUKS (<code>cryptsetup</code>), <code>/etc/fstab</code> options</td></tr>
+<tr><td><strong>3. Firewall</strong></td><td>Allow only needed ports, default deny</td><td><code>ufw</code>, <code>iptables</code>, <code>nftables</code></td></tr>
+<tr><td><strong>4. Remote access</strong></td><td>Encrypted, key-based, no root login</td><td><code>/etc/ssh/sshd_config</code>, <code>ssh-keygen</code></td></tr>
+<tr><td><strong>5. Accounts</strong></td><td>Least privilege, no idle or shared accounts</td><td><code>/etc/passwd</code>, <code>sudo</code>/<code>wheel</code>, <code>chage</code></td></tr>
+<tr><td><strong>6. Software &amp; services</strong></td><td>Fewer packages, no cleartext protocols</td><td><code>systemctl</code>, <code>ss -tulpn</code></td></tr>
+<tr><td><strong>7. Updates</strong></td><td>Patch kernel and packages on a policy</td><td><code>apt</code>, <code>dnf</code>, <code>unattended-upgrades</code></td></tr>
+<tr><td><strong>8. Logs &amp; audit</strong></td><td>See what happened, keep evidence</td><td><code>/var/log</code>, <code>auditd</code>, <code>journalctl</code></td></tr>
+</table>
+<div class="note"><p><strong>Rules of the road:</strong> test on a non-production copy, document every change, and <strong>keep a second session open</strong> when touching SSH or the firewall so a typo cannot lock you out. Commands below use Debian/Ubuntu first and note RHEL/Fedora differences (<code>apt</code>&rarr;<code>dnf</code>, <code>sudo</code> group&rarr;<code>wheel</code>, <code>auth.log</code>&rarr;<code>secure</code>).</p></div>
+
+
+<h2 id="physical">1. Physical security and boot</h2>
+<p>Anyone with console access can reboot, edit the boot line (for example add <code>init=/bin/bash</code>) and reset root. Controls: locked rooms, BIOS/UEFI password and boot-order lock, and a <strong>GRUB password</strong>. A GRUB password does nothing for cloud VMs (no physical console) and does <em>not</em> encrypt the disk, so a stolen disk needs LUKS (next section).</p>
+<dl>
+<div><dt><code>grub-mkpasswd-pbkdf2</code><br><code>grub2-mkpasswd-pbkdf2</code></dt><dd>Asks for the password twice, prints a <code>grub.pbkdf2.sha512...</code> hash (Debian name / RHEL name)</dd></div>
+<div><dt><code>sudo grub2-setpassword</code></dt><dd>RHEL/Fedora shortcut: sets the GRUB superuser password for you</dd></div>
+<div><dt><code>sudo update-grub</code><br><code>sudo grub2-mkconfig -o /boot/grub2/grub.cfg</code></dt><dd>Regenerate the config after changing <code>/etc/grub.d/</code> (Debian / RHEL; on UEFI RHEL the path is under <code>/boot/efi/EFI/&lt;distro&gt;/</code>)</dd></div>
+</dl>
+<p>Debian/Ubuntu: put the hash in <code>/etc/grub.d/40_custom</code>, then run <code>update-grub</code>:</p>
+<pre><code>set superusers=&quot;admin&quot;
+password_pbkdf2 admin grub.pbkdf2.sha512.10000.&lt;hash-from-mkpasswd&gt;</code></pre>
+<p>Result: editing a boot entry or opening the GRUB command line now asks for the password. Plain booting also asks unless the entries are marked <code>--unrestricted</code>.</p>
+
+
+<h2 id="disk">2. Partitions and disk encryption</h2>
+<p>Encrypt data at rest with <strong>LUKS</strong> (Linux Unified Key Setup): a master key encrypts the data and is itself protected by up to 8 <em>keyslots</em>, each unlocked by its own passphrase. Separate partitions let you apply restrictive mount options per area.</p>
+<h3>Inspect and encrypt</h3>
+<pre class="term"><code><span class="ps">$ </span><span class="c">lsblk -f</span>  <span class="cm"># devices, filesystems, mount points</span>
+<span class="ps">$ </span><span class="c">sudo blkid</span>  <span class="cm"># filesystem type and UUID</span>
+<span class="ps">$ </span><span class="c">sudo cryptsetup -y -v luksFormat /dev/sdb1</span>  <span class="cm"># DESTROYS data; asks YES + passphrase twice</span>
+<span class="ps">$ </span><span class="c">sudo cryptsetup luksOpen /dev/sdb1 vault</span>  <span class="cm"># unlock -&gt; /dev/mapper/vault</span>
+<span class="ps">$ </span><span class="c">sudo mkfs.ext4 -L secure /dev/mapper/vault</span>  <span class="cm"># first time only</span>
+<span class="ps">$ </span><span class="c">sudo mount /dev/mapper/vault /mnt/secure</span>
+<span class="ps">$ </span><span class="c">sudo umount /mnt/secure &amp;&amp; sudo cryptsetup luksClose vault</span>  <span class="cm"># lock again</span>
+<span class="ps">$ </span><span class="c">sudo cryptsetup luksDump /dev/sdb1</span>  <span class="cm"># header: LUKS version, cipher, keyslots</span>
+<span class="ps">$ </span><span class="c">sudo cryptsetup -v status vault</span>  <span class="cm"># is the mapping active?</span>
+<span class="ps">$ </span><span class="c">sudo cryptsetup luksAddKey /dev/sdb1</span>  <span class="cm"># add another passphrase (new keyslot)</span>
+<span class="ps">$ </span><span class="c">sudo cryptsetup luksRemoveKey /dev/sdb1</span>  <span class="cm"># remove one (type the passphrase to remove)</span></code></pre>
+<p>Open an encrypted <em>image file</em> (the room's vault is one): <code>sudo cryptsetup open --type luks secretvault.img myvault</code>, then mount <code>/dev/mapper/myvault</code> on an <strong>empty</strong> directory. Unlock at boot via <code>/etc/crypttab</code>.</p>
+<h3>Mount options in /etc/fstab</h3>
+<table>
+<tr><th>Option</th><th>Effect</th><th>Typical use</th></tr>
+<tr><td><code>nodev</code></td><td>Ignore device files</td><td>Everything except <code>/dev</code></td></tr>
+<tr><td><code>nosuid</code></td><td>SUID/SGID bits do nothing</td><td><code>/tmp</code>, <code>/var/tmp</code>, <code>/home</code>, <code>/dev/shm</code>, removable media</td></tr>
+<tr><td><code>noexec</code></td><td>Cannot run binaries from here</td><td><code>/tmp</code>, <code>/var/tmp</code>, <code>/dev/shm</code> (can break installers that run from /tmp)</td></tr>
+<tr><td><code>ro</code></td><td>Read-only</td><td><code>/boot</code> (remount rw only for kernel updates)</td></tr>
+</table>
+<pre><code>tmpfs  /tmp      tmpfs  defaults,nodev,nosuid,noexec  0 0
+tmpfs  /dev/shm  tmpfs  defaults,nodev,nosuid,noexec  0 0
+/dev/sdb1  /home  ext4  defaults,nodev,nosuid  0 2</code></pre>
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo mount -o remount /tmp</span>  <span class="cm"># apply the fstab change without rebooting</span>
+<span class="ps">$ </span><span class="c">findmnt -no OPTIONS /tmp</span>  <span class="cm"># verify the active options</span></code></pre>
+
+
+<h2 id="firewall">3. Firewall</h2>
+<p>A host firewall filters by port and protocol. <strong>Netfilter</strong> is the kernel framework; <code>iptables</code>, <code>nftables</code> and <code>ufw</code> are front-ends. Prefer <strong>default deny</strong> (block everything, allow listed ports) over default allow. Firewalls are stateful: allow <code>ESTABLISHED,RELATED</code> so replies get through.</p>
+<h3>UFW (simplest, Ubuntu/Debian)</h3>
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo ufw status verbose</span>  <span class="cm"># state, default policies, rules (IPv4 and IPv6 listed separately)</span>
+<span class="ps">$ </span><span class="c">sudo ufw default deny incoming</span>
+<span class="ps">$ </span><span class="c">sudo ufw default allow outgoing</span>
+<span class="ps">$ </span><span class="c">sudo ufw allow 22/tcp</span>  <span class="cm"># or: sudo ufw limit 22/tcp  (rate-limits brute force)</span>
+<span class="ps">$ </span><span class="c">sudo ufw allow from 10.0.0.0/24 to any port 22 proto tcp</span>  <span class="cm"># SSH from one subnet only</span>
+<span class="ps">$ </span><span class="c">sudo ufw deny 23/tcp</span>
+<span class="ps">$ </span><span class="c">sudo ufw enable</span>  <span class="cm"># allow SSH first, or you lock yourself out</span>
+<span class="ps">$ </span><span class="c">sudo ufw status numbered</span>
+<span class="ps">$ </span><span class="c">sudo ufw delete 3</span>  <span class="cm"># delete rule by number</span>
+<span class="ps">$ </span><span class="c">sudo ufw logging on</span></code></pre>
+<h3>iptables</h3>
+<p>Chains: <code>INPUT</code> (to this host), <code>OUTPUT</code> (from it), <code>FORWARD</code> (routed). Rules match top to bottom. Set the DROP policy <em>last</em>.</p>
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo iptables -L -n -v --line-numbers</span>  <span class="cm"># list rules</span>
+<span class="ps">$ </span><span class="c">sudo iptables -F</span>  <span class="cm"># flush rules (policy stays as is)</span>
+<span class="ps">$ </span><span class="c">sudo iptables -A INPUT -i lo -j ACCEPT</span>
+<span class="ps">$ </span><span class="c">sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT</span>
+<span class="ps">$ </span><span class="c">sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT</span>
+<span class="ps">$ </span><span class="c">sudo iptables -P INPUT DROP</span>  <span class="cm"># default deny, now that SSH is allowed</span>
+<span class="ps">$ </span><span class="c">sudo iptables -P FORWARD DROP</span>
+<span class="ps">$ </span><span class="c">sudo iptables -D INPUT 4</span>  <span class="cm"># delete rule 4</span>
+<span class="ps">$ </span><span class="c">sudo iptables-save | sudo tee /etc/iptables/rules.v4</span>  <span class="cm"># persist (iptables-persistent)</span></code></pre>
+<h3>nftables</h3>
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo nft list ruleset</span>
+<span class="ps">$ </span><span class="c">sudo nft add table inet filter</span>
+<span class="ps">$ </span><span class="c">sudo nft add chain inet filter input &#x27;{ type filter hook input priority 0 ; }&#x27;</span>
+<span class="ps">$ </span><span class="c">sudo nft add rule inet filter input iif lo accept</span>
+<span class="ps">$ </span><span class="c">sudo nft add rule inet filter input ct state established,related accept</span>
+<span class="ps">$ </span><span class="c">sudo nft add rule inet filter input tcp dport 22 accept</span>
+<span class="ps">$ </span><span class="c">sudo nft add rule inet filter input drop</span>  <span class="cm"># last rule = default deny</span>
+<span class="ps">$ </span><span class="c">sudo nft list ruleset | sudo tee /etc/nftables.conf</span>  <span class="cm"># persist; sudo systemctl enable --now nftables</span></code></pre>
+<div class="note"><p><strong>Pitfall:</strong> a bare "accept 22, drop everything" pair with no <code>ESTABLISHED,RELATED</code> rule also drops the <em>replies</em> to your own outbound connections (DNS, updates). Only filter outbound traffic on purpose.</p></div>
+
+
+<h2 id="ssh">4. Remote access (SSH)</h2>
+<p>Remote access exposes you to sniffing, password guessing and service exploits. Use <strong>SSH</strong> (encrypted), never Telnet; prefer <strong>keys over passwords</strong>; disable root login. Server config: <code>/etc/ssh/sshd_config</code>. Commented lines are defaults; an uncommented line overrides them.</p>
+<h3>Keys</h3>
+<pre class="term"><code><span class="ps">$ </span><span class="c">ssh-keygen -t ed25519 -C &quot;laptop&quot;</span>  <span class="cm"># modern default; room example uses: ssh-keygen -t rsa -b 4096</span>
+<span class="ps">$ </span><span class="c">ssh-copy-id user@server</span>  <span class="cm"># appends your public key to ~/.ssh/authorized_keys</span>
+<span class="ps">$ </span><span class="c">ssh -i ~/.ssh/id_ed25519 user@server</span>
+<span class="ps">$ </span><span class="c">chmod 700 ~/.ssh &amp;&amp; chmod 600 ~/.ssh/authorized_keys</span>  <span class="cm"># wrong permissions = key silently ignored</span></code></pre>
+<h3>Hardened sshd_config</h3>
+<pre><code>PermitRootLogin no
+PubkeyAuthentication yes
+PasswordAuthentication no        # only after your key login works!
+PermitEmptyPasswords no
+MaxAuthTries 3
+LoginGraceTime 30
+X11Forwarding no
+AllowUsers alice bob             # allow-list of who may log in
+ClientAliveInterval 300
+ClientAliveCountMax 2</code></pre>
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo sshd -t</span>  <span class="cm"># syntax check (silent = OK)</span>
+<span class="ps">$ </span><span class="c">sudo sshd -T | grep -Ei &#x27;permitroot|passwordauth|pubkeyauth|allowusers&#x27;</span>  <span class="cm"># EFFECTIVE values</span>
+<span class="ps">$ </span><span class="c">sudo systemctl reload ssh</span>  <span class="cm"># service is &#x27;sshd&#x27; on RHEL/Fedora</span></code></pre>
+<div class="note"><p><strong>Drop-ins:</strong> files in <code>/etc/ssh/sshd_config.d/*.conf</code> are read first and the <em>first</em> value wins. A cloud image's <code>50-cloud-init.conf</code> can silently keep <code>PasswordAuthentication yes</code> alive, so always confirm with <code>sshd -T</code>. Optional extras: <code>fail2ban</code> to ban repeat offenders, a non-default <code>Port</code> (noise reduction only, not security).</p></div>
+
+
+<h2 id="accounts">5. User accounts</h2>
+<p>Do daily work as a normal user and use <code>sudo</code> only when needed. Remove or lock what is unused. Admin group: <strong><code>sudo</code></strong> on Debian/Ubuntu, <strong><code>wheel</code></strong> on RHEL/Fedora.</p>
+<pre class="term"><code><span class="ps">$ </span><span class="c">getent group sudo</span>  <span class="cm"># members of the admin group (wheel on RHEL)</span>
+<span class="ps">$ </span><span class="c">sudo usermod -aG sudo alice</span>  <span class="cm"># grant sudo</span>
+<span class="ps">$ </span><span class="c">sudo gpasswd -d alice sudo</span>  <span class="cm"># revoke sudo</span>
+<span class="ps">$ </span><span class="c">sudo usermod -s /usr/sbin/nologin www-data</span>  <span class="cm"># service account: runs, but no interactive login (/sbin/nologin on RHEL)</span>
+<span class="ps">$ </span><span class="c">sudo passwd -l bob</span>  <span class="cm"># lock a password (or: usermod -L bob)</span>
+<span class="ps">$ </span><span class="c">sudo chage -E 0 bob</span>  <span class="cm"># expire the account now</span>
+<span class="ps">$ </span><span class="c">sudo passwd -l root</span>  <span class="cm"># disable direct root password login (use sudo)</span>
+<span class="ps">$ </span><span class="c">sudo visudo</span>  <span class="cm"># the ONLY safe way to edit sudoers (checks syntax)</span>
+<span class="ps">$ </span><span class="c">sudo -l</span>  <span class="cm"># what may I run with sudo?</span></code></pre>
+<h3>Quick account audit</h3>
+<pre class="term"><code><span class="ps">$ </span><span class="c">awk -F: &#x27;($3==0){print $1}&#x27; /etc/passwd</span>  <span class="cm"># every UID-0 account (should be only root)</span>
+<span class="ps">$ </span><span class="c">sudo awk -F: &#x27;($2==&quot;&quot;){print $1}&#x27; /etc/shadow</span>  <span class="cm"># accounts with an EMPTY password</span>
+<span class="ps">$ </span><span class="c">grep -vE &#x27;nologin|false&#x27; /etc/passwd</span>  <span class="cm"># accounts that can log in interactively</span>
+<span class="ps">$ </span><span class="c">lastlog | grep -v &#x27;Never&#x27;</span>  <span class="cm"># who has ever logged in</span>
+<span class="ps">$ </span><span class="c">sudo ls /etc/sudoers.d/</span>  <span class="cm"># extra sudo rules</span></code></pre>
+<h3>Password policy</h3>
+<table>
+<tr><th>What</th><th>Where / how</th></tr>
+<tr><td>Aging for one user</td><td><code>sudo chage -M 90 -m 1 -W 7 alice</code> (max 90 days, min 1, warn 7). Show: <code>chage -l alice</code></td></tr>
+<tr><td>Defaults for new users</td><td><code>/etc/login.defs</code>: <code>PASS_MAX_DAYS 90</code>, <code>PASS_MIN_DAYS 1</code>, <code>PASS_WARN_AGE 7</code></td></tr>
+<tr><td>Complexity (libpwquality)</td><td><code>/etc/security/pwquality.conf</code>: <code>minlen = 12</code>, <code>minclass = 3</code>, <code>retry = 3</code></td></tr>
+<tr><td>Stop reuse</td><td><code>pam_pwhistory</code>: <code>remember=5</code> in <code>/etc/pam.d/common-password</code> (Debian) or the system-auth stack (RHEL)</td></tr>
+<tr><td>Lockout after failures</td><td><code>pam_faillock</code>; <code>/etc/security/faillock.conf</code>: <code>deny = 5</code>, <code>unlock_time = 900</code>. Check: <code>faillock --user alice</code></td></tr>
+</table>
+
+
+<h2 id="services">6. Software and services</h2>
+<p>Every package and listening service is attack surface. Remove what you do not use, close its port, and replace cleartext protocols.</p>
+<table>
+<tr><th>Insecure</th><th>Use instead</th></tr>
+<tr><td>Telnet</td><td>SSH</td></tr>
+<tr><td>FTP, TFTP</td><td>SFTP (over SSH) or FTPS</td></tr>
+<tr><td>HTTP</td><td>HTTPS (TLS)</td></tr>
+</table>
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo ss -tulpn</span>  <span class="cm"># listening TCP/UDP ports and the process behind each</span>
+<span class="ps">$ </span><span class="c">systemctl list-units --type=service --state=running</span>
+<span class="ps">$ </span><span class="c">systemctl list-unit-files --state=enabled</span>  <span class="cm"># what starts at boot</span>
+<span class="ps">$ </span><span class="c">sudo systemctl disable --now telnet.socket</span>  <span class="cm"># stop AND stop it starting at boot</span>
+<span class="ps">$ </span><span class="c">sudo systemctl mask cups</span>  <span class="cm"># make it impossible to start</span>
+<span class="ps">$ </span><span class="c">apt list --installed | wc -l</span>  <span class="cm"># package count (rpm -qa | wc -l on RHEL)</span>
+<span class="ps">$ </span><span class="c">sudo apt purge telnetd</span>  <span class="cm"># remove package + config (sudo dnf remove telnet-server)</span>
+<span class="ps">$ </span><span class="c">sudo apt autoremove</span></code></pre>
+<p><strong>Reduce what you leak:</strong> no web server = block 80/443 and remove it. Hide version banners: nginx <code>server_tokens off;</code>, Apache <code>ServerTokens Prod</code> + <code>ServerSignature Off</code>, OpenSSH on Debian <code>DebianBanner no</code>.</p>
+
+
+<h2 id="updates">7. Update and upgrade policy</h2>
+<p>Unpatched kernels and packages are the classic way in (Dirty COW is the textbook kernel example). Stay on a <strong>supported release</strong> (Ubuntu LTS gets 5 years of standard updates, more with ESM; RHEL has a long phased lifecycle), patch on a schedule, follow security news.</p>
+<dl>
+<div><dt><code>sudo apt update &amp;&amp; sudo apt upgrade</code></dt><dd>Debian/Ubuntu: refresh the index <em>first</em>, then upgrade. <code>apt list --upgradable</code> shows what is pending</dd></div>
+<div><dt><code>sudo dnf update</code><br><code>sudo dnf update --security</code></dt><dd>RHEL 8+/Fedora (security-only variant). <code>yum update</code> on RHEL 7 and older</dd></div>
+<div><dt><code>sudo dnf check-update</code></dt><dd>List available updates without installing</dd></div>
+<div><dt><code>uname -r</code></dt><dd>Running kernel. A new kernel only applies after a reboot</dd></div>
+<div><dt><code>ls /var/run/reboot-required</code><br><code>sudo needs-restarting -r</code></dt><dd>Is a reboot pending? (Debian / RHEL)</dd></div>
+<div><dt><code>find / -type f -name sources.list 2&gt;/dev/null</code></dt><dd>Locate the repo list: <code>/etc/apt/sources.list</code> and <code>/etc/apt/sources.list.d/</code>. Only trusted, signed repos</dd></div>
+</dl>
+<h3>Automatic updates</h3>
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo apt install unattended-upgrades</span>
+<span class="ps">$ </span><span class="c">sudo dpkg-reconfigure -plow unattended-upgrades</span>  <span class="cm"># enables security auto-updates</span>
+<span class="ps">$ </span><span class="c">cat /etc/apt/apt.conf.d/20auto-upgrades</span>
+<span class="ps">$ </span><span class="c">sudo dnf install dnf-automatic</span>  <span class="cm"># RHEL side</span>
+<span class="ps">$ </span><span class="c">sudo systemctl enable --now dnf-automatic.timer</span>  <span class="cm"># set apply_updates = yes in /etc/dnf/automatic.conf</span></code></pre>
+<pre><code>APT::Periodic::Update-Package-Lists &quot;1&quot;;
+APT::Periodic::Unattended-Upgrade &quot;1&quot;;</code></pre>
+<p>Cloud images: <code>sources.list</code> may be regenerated by cloud-init. To keep manual edits set <code>apt_preserve_sources_list: true</code> in <code>/etc/cloud/cloud.cfg</code>, or add repos under <code>sources.list.d/</code>.</p>
+
+
+<h2 id="logs">8. Logs and auditing</h2>
+<p>Most logs live in <code>/var/log</code>. They are how you spot attacks and reconstruct incidents; ship them off-box so an intruder cannot erase them.</p>
+<table>
+<tr><th>File</th><th>Holds</th></tr>
+<tr><td><code>/var/log/auth.log</code> / <code>/var/log/secure</code></td><td>Logins, sudo, SSH (Debian / RHEL)</td></tr>
+<tr><td><code>/var/log/syslog</code> / <code>/var/log/messages</code></td><td>General system messages (Debian / RHEL)</td></tr>
+<tr><td><code>/var/log/kern.log</code></td><td>Kernel messages</td></tr>
+<tr><td><code>/var/log/boot.log</code></td><td>Boot and service start-up</td></tr>
+<tr><td><code>/var/log/wtmp</code>, <code>/var/log/btmp</code>, <code>utmp</code></td><td>Login history, failed logins, current sessions (read with <code>last</code>, <code>lastb</code>, <code>who</code>)</td></tr>
+</table>
+<h3>Reading logs</h3>
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo tail -n 15 /var/log/kern.log</span>  <span class="cm"># last 15 lines</span>
+<span class="ps">$ </span><span class="c">sudo tail -f /var/log/auth.log</span>  <span class="cm"># follow live</span>
+<span class="ps">$ </span><span class="c">sudo grep -i denied /var/log/secure</span>  <span class="cm"># search a pattern</span>
+<span class="ps">$ </span><span class="c">sudo grep FAILED /var/log/boot.log</span>
+<span class="ps">$ </span><span class="c">sudo grep &#x27;Failed password&#x27; /var/log/auth.log | awk &#x27;{print $(NF-3)}&#x27; | sort | uniq -c | sort -nr | head</span>  <span class="cm"># top attacking IPs</span>
+<span class="ps">$ </span><span class="c">sudo journalctl -u ssh --since &quot;1 hour ago&quot;</span>  <span class="cm"># one service (unit is sshd on RHEL)</span>
+<span class="ps">$ </span><span class="c">sudo journalctl -p err -b</span>  <span class="cm"># errors since boot</span>
+<span class="ps">$ </span><span class="c">last -a | head ; sudo lastb | head</span>  <span class="cm"># successful / failed logins</span></code></pre>
+<h3>auditd: who changed what</h3>
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo apt install auditd</span>  <span class="cm"># sudo dnf install audit</span>
+<span class="ps">$ </span><span class="c">sudo systemctl enable --now auditd</span>
+<span class="ps">$ </span><span class="c">sudo auditctl -w /etc/passwd -p wa -k passwd_changes</span>  <span class="cm"># watch writes/attribute changes</span>
+<span class="ps">$ </span><span class="c">sudo auditctl -w /etc/ssh/sshd_config -p wa -k sshd_config</span>
+<span class="ps">$ </span><span class="c">sudo auditctl -w /etc/sudoers -p wa -k sudoers</span>
+<span class="ps">$ </span><span class="c">sudo auditctl -l</span>  <span class="cm"># list active rules</span>
+<span class="ps">$ </span><span class="c">sudo ausearch -k passwd_changes -i</span>  <span class="cm"># search events by key, human-readable</span>
+<span class="ps">$ </span><span class="c">sudo aureport --failed</span>  <span class="cm"># summary of failures</span></code></pre>
+<p>Rules set with <code>auditctl</code> vanish on reboot. Make them permanent in <code>/etc/audit/rules.d/hardening.rules</code> then <code>sudo augenrules --load</code>. Rotate logs with <code>logrotate</code> (<code>/etc/logrotate.conf</code>, <code>/etc/logrotate.d/</code>); dry-run with <code>logrotate -d /etc/logrotate.conf</code>. Forward to a log server with rsyslog: <code>*.* @@loghost:514</code> (TCP) in <code>/etc/rsyslog.d/</code>.</p>
+
+
+<h2 id="extras">Beyond the room: kernel, files, Lynis</h2>
+<p>Not part of the room but standard next steps (CIS-style). Kernel parameters in <code>/etc/sysctl.d/99-hardening.conf</code>, applied with <code>sudo sysctl --system</code>:</p>
+<pre><code>net.ipv4.conf.all.rp_filter = 1
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.all.accept_source_route = 0
+net.ipv4.icmp_echo_ignore_broadcasts = 1
+net.ipv4.tcp_syncookies = 1
+net.ipv4.ip_forward = 0
+kernel.randomize_va_space = 2
+kernel.dmesg_restrict = 1
+kernel.kptr_restrict = 2
+fs.protected_hardlinks = 1
+fs.protected_symlinks = 1
+fs.suid_dumpable = 0</code></pre>
+<p>In order: reverse-path filtering (drops spoofed sources), ignore ICMP redirects and source routing, SYN-flood cookies, no routing unless this host is a router, full ASLR, hide kernel logs/pointers from non-root, link protections, no core dumps from SUID programs.</p>
+<pre class="term"><code><span class="ps">$ </span><span class="c">find / -xdev -perm -4000 -type f 2&gt;/dev/null</span>  <span class="cm"># SUID binaries: any unexpected?</span>
+<span class="ps">$ </span><span class="c">find / -xdev -type f -perm -0002 2&gt;/dev/null</span>  <span class="cm"># world-writable files</span>
+<span class="ps">$ </span><span class="c">find / -xdev \( -nouser -o -nogroup \) 2&gt;/dev/null</span>  <span class="cm"># files with no owner</span>
+<span class="ps">$ </span><span class="c">sudo apt install lynis &amp;&amp; sudo lynis audit system</span>  <span class="cm"># scored audit (Hardening index)</span>
+<span class="ps">$ </span><span class="c">sudo grep -E &#x27;^(warning|suggestion)&#x27; /var/log/lynis-report.dat</span>  <span class="cm"># the findings list</span></code></pre>
+
+
+<h2 id="checklist">Hardening checklist</h2>
+<ol>
+<li>BIOS/UEFI + GRUB password; encrypt laptops and removable media with LUKS.</li>
+<li>Separate <code>/tmp</code>, <code>/var/tmp</code>, <code>/home</code>; mount with <code>nodev,nosuid,noexec</code> where possible.</li>
+<li>Firewall on, default deny incoming, only required ports open.</li>
+<li>SSH: keys only, <code>PermitRootLogin no</code>, <code>AllowUsers</code>, verified with <code>sshd -T</code>.</li>
+<li>Normal user + <code>sudo</code>; service accounts on <code>nologin</code>; no empty passwords; one UID 0.</li>
+<li>Password aging, complexity and lockout configured.</li>
+<li>No unused packages or services; no Telnet/FTP; nothing listening that you cannot explain (<code>ss -tulpn</code>).</li>
+<li>Supported release, automatic security updates, reboot after kernel updates.</li>
+<li>Central, protected logs; <code>auditd</code> watching passwd, sudoers and sshd_config.</li>
+<li>Re-run <code>lynis</code> and review SUID files regularly; document every change.</li>
+</ol>
+
+
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://tryhackme.com/room/linuxsystemhardening">TryHackMe: Linux System Hardening</a> (premium room; also see <a href="https://tryhackme.com/room/hardeningbasicspart1">Hardening Basics Part 1</a> and <a href="https://tryhackme.com/room/hardeningbasicspart2">Part 2</a>)</li>
+<li>Community write-ups used to map the room's topics: <a href="https://stellavia.github.io/CTF/TryHackMe/LINUX/Linux-System-Hardening.html">Stellavia</a>, <a href="https://cipherssecurity.com/tryhackme-walkthrough-linux-system-hardening">CiphersSecurity</a>, <a href="https://kevinovitz.github.io/TryHackMe_Writeups/linuxsystemhardening/linuxsystemhardening/">Kevin Ovitz</a>, <a href="https://lougerard.github.io/me/posts/THM-linuxsystemhardening">Lou Gerard</a></li>
+<li><a href="https://www.cisecurity.org/cis-benchmarks">CIS Benchmarks</a>, <a href="https://cisofy.com/lynis/">Lynis</a>, <a href="https://www.sans.org/media/score/checklists/LinuxCheatsheet.pdf">SANS Linux security checklist</a></li>
+<li>Tool man pages: <code>man cryptsetup</code>, <code>man sshd_config</code>, <code>man ufw</code>, <code>man auditctl</code></li>
+</ul>
+<p>The room itself covers the concepts and a handful of commands (GRUB hash, LUKS open/mount, ufw status, sshd_config, nologin, apt/dnf, log reading). The remaining commands (fstab options, iptables/nftables rules, chage, auditd, sysctl, Lynis) are standard practice from the man pages and CIS-style guides, added so this works as a full practice sheet. Written in my own words; the room's flags and quiz answers are intentionally left out.</p>
+
+
+<h2 id="tut1">Tutorial 1: Lock down SSH without locking yourself out</h2>
+<p>Goal: key-only login, no root. Use a lab VM. <strong>Keep your first SSH session open the whole time.</strong></p>
+<ol>
+<li><strong>Create and install a key</strong> from your client.
+<pre class="term"><code><span class="ps">$ </span><span class="c">ssh-keygen -t ed25519</span>
+<span class="ps">$ </span><span class="c">ssh-copy-id user@server</span></code></pre></li>
+<li><strong>Test the key in a NEW terminal</strong> before changing anything: <code>ssh user@server</code> should log in without asking for the account password.</li>
+<li><strong>Edit the config</strong> on the server.
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo cp /etc/ssh/sshd_config /etc/ssh/sshd_config.bak</span>
+<span class="ps">$ </span><span class="c">sudo nano /etc/ssh/sshd_config</span>  <span class="cm"># PermitRootLogin no / PasswordAuthentication no / PubkeyAuthentication yes</span></code></pre></li>
+<li><strong>Validate, then reload.</strong>
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo sshd -t</span>
+<span class="ps">$ </span><span class="c">sudo sshd -T | grep -Ei &#x27;permitrootlogin|passwordauthentication&#x27;</span>
+<span class="ps">$ </span><span class="c">sudo systemctl reload ssh</span></code></pre></li>
+<li><strong>Prove it.</strong> From a third terminal: <code>ssh -o PubkeyAuthentication=no user@server</code> must now be refused, and <code>ssh root@server</code> must fail.</li>
+</ol>
+<div class="note"><p>If something breaks, the still-open first session lets you restore <code>sshd_config.bak</code>.</p></div>
+
+
+<h2 id="tut2">Tutorial 2: Build, use and lock an encrypted vault</h2>
+<p>Safe practice with a file instead of a real disk (no data at risk).</p>
+<pre class="term"><code><span class="ps">$ </span><span class="c">dd if=/dev/zero of=vault.img bs=1M count=64</span>
+<span class="ps">$ </span><span class="c">sudo cryptsetup -y -v luksFormat vault.img</span>  <span class="cm"># type YES, choose a passphrase</span>
+<span class="ps">$ </span><span class="c">sudo cryptsetup open vault.img myvault</span>
+<span class="ps">$ </span><span class="c">sudo mkfs.ext4 /dev/mapper/myvault</span>
+<span class="ps">$ </span><span class="c">mkdir -p mnt &amp;&amp; sudo mount /dev/mapper/myvault mnt</span>
+<span class="ps">$ </span><span class="c">echo &quot;secret&quot; | sudo tee mnt/note.txt</span>
+<span class="ps">$ </span><span class="c">sudo umount mnt &amp;&amp; sudo cryptsetup close myvault</span>  <span class="cm"># vault is locked again</span>
+<span class="ps">$ </span><span class="c">strings vault.img | grep secret</span>  <span class="cm"># no output: data is encrypted at rest</span>
+<span class="ps">$ </span><span class="c">sudo cryptsetup luksDump vault.img</span>  <span class="cm"># look at the keyslots and cipher</span></code></pre>
+<p>Re-open later with <code>cryptsetup open</code> + <code>mount</code>. Add a second passphrase with <code>luksAddKey</code> to see two keyslots in <code>luksDump</code>.</p>
+
+
+<h2 id="tut3">Tutorial 3: Default-deny firewall with UFW</h2>
+<ol>
+<li><strong>Allow SSH first</strong>, then set defaults and enable.
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo ufw allow 22/tcp</span>
+<span class="ps">$ </span><span class="c">sudo ufw default deny incoming</span>
+<span class="ps">$ </span><span class="c">sudo ufw default allow outgoing</span>
+<span class="ps">$ </span><span class="c">sudo ufw enable</span></code></pre></li>
+<li><strong>Add only what you serve.</strong> Example: a web server.
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo ufw allow 443/tcp</span>
+<span class="ps">$ </span><span class="c">sudo ufw status numbered</span></code></pre></li>
+<li><strong>Test from another machine.</strong>
+<pre class="term"><code><span class="ps">$ </span><span class="c">nmap -Pn -p 22,80,443 &lt;server-ip&gt;</span>  <span class="cm"># 22 and 443 open, 80 filtered</span></code></pre></li>
+<li><strong>Clean up.</strong> <code>sudo ufw delete &lt;n&gt;</code> removes a rule; <code>sudo ufw logging on</code> then watch <code>/var/log/ufw.log</code> for blocked probes.</li>
+</ol>
+
+
+<h2 id="tut4">Tutorial 4: Audit a Linux box in ten minutes</h2>
+<p>Run on a machine you own. Each command answers one hardening question.</p>
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo ss -tulpn</span>  <span class="cm"># what is listening, and is it expected?</span>
+<span class="ps">$ </span><span class="c">systemctl list-unit-files --state=enabled | head -40</span>  <span class="cm"># what starts at boot?</span>
+<span class="ps">$ </span><span class="c">awk -F: &#x27;($3==0){print $1}&#x27; /etc/passwd</span>  <span class="cm"># only root should appear</span>
+<span class="ps">$ </span><span class="c">sudo awk -F: &#x27;($2==&quot;&quot;){print $1}&#x27; /etc/shadow</span>  <span class="cm"># no output = no empty passwords</span>
+<span class="ps">$ </span><span class="c">grep -vE &#x27;nologin|false&#x27; /etc/passwd</span>  <span class="cm"># who can log in interactively?</span>
+<span class="ps">$ </span><span class="c">sudo sshd -T | grep -Ei &#x27;permitrootlogin|passwordauthentication&#x27;</span>
+<span class="ps">$ </span><span class="c">sudo ufw status verbose</span>  <span class="cm"># firewall active, default deny?</span>
+<span class="ps">$ </span><span class="c">apt list --upgradable 2&gt;/dev/null | wc -l</span>  <span class="cm"># how many updates are pending?</span>
+<span class="ps">$ </span><span class="c">find / -xdev -perm -4000 -type f 2&gt;/dev/null</span>  <span class="cm"># odd SUID binaries?</span>
+<span class="ps">$ </span><span class="c">sudo lynis audit system</span>  <span class="cm"># then read the Warnings and Suggestions</span></code></pre>
+<p>Write down each failure, fix the top three, re-run and compare the Lynis hardening index.</p>
+
+
+<h2 id="tut5">Tutorial 5: Detect tampering with auditd and logs</h2>
+<ol>
+<li><strong>Watch the sensitive files.</strong>
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo systemctl enable --now auditd</span>
+<span class="ps">$ </span><span class="c">sudo auditctl -w /etc/passwd -p wa -k passwd_changes</span>
+<span class="ps">$ </span><span class="c">sudo auditctl -w /etc/sudoers -p wa -k sudoers</span></code></pre></li>
+<li><strong>Cause an event</strong> (lab only): <code>sudo useradd testuser</code>.</li>
+<li><strong>Find it.</strong>
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo ausearch -k passwd_changes -i | tail -20</span>  <span class="cm"># who, which process, when</span>
+<span class="ps">$ </span><span class="c">sudo grep useradd /var/log/auth.log</span>  <span class="cm"># the same event in the auth log</span></code></pre></li>
+<li><strong>Brute-force view.</strong> Count failed SSH logins per source IP:
+<pre class="term"><code><span class="ps">$ </span><span class="c">sudo grep &#x27;Failed password&#x27; /var/log/auth.log | awk &#x27;{print $(NF-3)}&#x27; | sort | uniq -c | sort -nr | head</span></code></pre></li>
+<li><strong>Make rules permanent</strong> in <code>/etc/audit/rules.d/hardening.rules</code> and run <code>sudo augenrules --load</code>. Clean up: <code>sudo userdel testuser</code>.</li>
+</ol>
+
+
+</main>
+<aside id="toc" aria-label="Table of contents"></aside>
+<script>
+(function () {
+  var heads = Array.prototype.slice.call(document.querySelectorAll("main h2[id], main h3[id]"));
+  var toc = document.getElementById("toc");
+  if (!heads.length || !toc) return;
+
+  toc.innerHTML = '<a class="back" href="/writeups">&larr; Back to Write Ups</a>' +
+    '<div class="title">Contents</div>' +
+    '<input type="search" placeholder="Filter sections..." aria-label="Filter sections">' +
+    '<div class="list"></div>';
+  var list = toc.querySelector(".list");
+  var input = toc.querySelector("input");
+
+  var links = [], groups = [], tutorials = false;
+  function addGroup(label) {
+    var g = document.createElement("div"); g.className = "group"; g.textContent = label;
+    list.appendChild(g); groups.push(g); return g;
+  }
+  addGroup("Reference");
+  heads.forEach(function (h) {
+    if (!tutorials && /^Tutorial/i.test(h.textContent)) { tutorials = true; addGroup("Tutorials"); }
+    var a = document.createElement("a");
+    a.className = "item" + (h.tagName === "H3" ? " sub" : ""); a.href = "#" + h.id; a.textContent = h.textContent.replace(/\s+/g, " ").trim();
+    list.appendChild(a); links.push({ a: a, h: h });
+  });
+  var empty = document.createElement("div"); empty.className = "empty"; empty.textContent = "No matching section.";
+  list.appendChild(empty);
+  // adjustable sidebar width (drag the right edge; arrows resize, double-click resets)
+  (function () {
+    var MIN = 220, DEF = 280, KEY = "writeups-toc-width", root = document.documentElement;
+    function max() { return Math.max(MIN, Math.min(520, Math.round(window.innerWidth * 0.45))); }
+    function clamp(w) { return Math.max(MIN, Math.min(max(), Math.round(w))); }
+    var width = DEF;
+    try { var saved = parseInt(localStorage.getItem(KEY), 10); if (saved) width = saved; } catch (e) {}
+    function apply(w, save) {
+      width = clamp(w);
+      root.style.setProperty("--toc-w", width + "px");
+      handle.setAttribute("aria-valuenow", width);
+      if (save) { try { localStorage.setItem(KEY, width); } catch (e) {} }
+    }
+    var handle = document.createElement("div");
+    handle.className = "resizer"; handle.setAttribute("role", "separator");
+    handle.setAttribute("aria-orientation", "vertical"); handle.setAttribute("aria-label", "Resize sidebar");
+    handle.setAttribute("aria-valuemin", MIN); handle.setAttribute("aria-valuemax", max());
+    handle.tabIndex = 0; handle.title = "Drag to resize (double-click to reset)";
+    toc.appendChild(handle);
+    apply(width, false);
+    handle.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); handle.setPointerCapture(e.pointerId); root.classList.add("toc-resizing");
+    });
+    handle.addEventListener("pointermove", function (e) {
+      if (handle.hasPointerCapture(e.pointerId)) apply(e.clientX, false);
+    });
+    function stop(e) {
+      if (!handle.hasPointerCapture(e.pointerId)) return;
+      handle.releasePointerCapture(e.pointerId); root.classList.remove("toc-resizing"); apply(width, true);
+    }
+    handle.addEventListener("pointerup", stop); handle.addEventListener("pointercancel", stop);
+    handle.addEventListener("dblclick", function () { apply(DEF, true); });
+    handle.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") { apply(width - 20, true); e.preventDefault(); }
+      else if (e.key === "ArrowRight") { apply(width + 20, true); e.preventDefault(); }
+      else if (e.key === "Home") { apply(MIN, true); e.preventDefault(); }
+      else if (e.key === "End") { apply(max(), true); e.preventDefault(); }
+    });
+    window.addEventListener("resize", function () { handle.setAttribute("aria-valuemax", max()); apply(width, false); });
+  })();
+  // small screens: floating "Contents" button opens the sidebar as a drawer
+  (function () {
+    var root = document.documentElement;
+    var btn = document.createElement("button");
+    btn.id = "toc-btn"; btn.type = "button"; btn.setAttribute("aria-controls", "toc"); btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = "&#9776; Contents";
+    var back = document.createElement("div"); back.id = "toc-backdrop";
+    document.body.appendChild(btn); document.body.appendChild(back);
+    function setOpen(o) { root.classList.toggle("toc-open", o); btn.setAttribute("aria-expanded", o ? "true" : "false"); }
+    btn.addEventListener("click", function () { setOpen(!root.classList.contains("toc-open")); });
+    back.addEventListener("click", function () { setOpen(false); });
+    toc.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a.item")) setOpen(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+    window.addEventListener("resize", function () { if (window.innerWidth >= 1000) setOpen(false); });
+  })();
+  document.documentElement.classList.add("has-toc");
+
+  input.addEventListener("input", function () {
+    var q = input.value.trim().toLowerCase(), shown = 0;
+    links.forEach(function (l) {
+      var ok = !q || l.a.textContent.toLowerCase().indexOf(q) !== -1;
+      l.a.style.display = ok ? "" : "none"; if (ok) shown++;
+    });
+    groups.forEach(function (g) { g.style.display = q ? "none" : ""; });
+    empty.style.display = shown ? "none" : "block";
+  });
+
+  // highlight the section currently being read
+  var current = null, ticking = false;
+  function update() {
+    ticking = false;
+    var pick = links[0];
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].h.getBoundingClientRect().top <= 80) pick = links[i]; else break;
+    }
+    if (pick === current) return;
+    if (current) current.a.classList.remove("active");
+    current = pick; current.a.classList.add("active");
+    var r = current.a.getBoundingClientRect(), lr = list.getBoundingClientRect();
+    if (r.top < lr.top || r.bottom > lr.bottom) current.a.scrollIntoView({ block: "center" });
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
+</body>
+</html>

@@ -15,6 +15,16 @@ export type Writeup = {
 // The HTML files live in public/writeups/.
 const ALL_WRITEUPS: Writeup[] = [
   {
+    tag: "Linux",
+    title: "Linux System Hardening: Cheat Sheet & Tutorials",
+    description:
+      "Harden Linux layer by layer: GRUB and LUKS, firewall, SSH, accounts, services, updates and auditd, with copy-paste commands and five hands-on tutorials.",
+    href: "/writeups/linux-system-hardening-cheat-sheet.html",
+    preview: "/writeups/thumbs/linux-hardening.svg",
+    date: "2026-12-30",
+    category: "cheatsheet",
+  },
+  {
     tag: "CVE",
     title: "Privilege Escalation: a sudo Chroot Flaw (CVE-2025-32463)",
     description:
