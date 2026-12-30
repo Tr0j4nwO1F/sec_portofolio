@@ -3,7 +3,7 @@
 :root {
   --background: #060d16;
   --foreground: #eef6fb;
-  --card: rgba(8, 17, 28, 0.78);
+  --card: rgba(0, 0, 0, 0.4);
   --card-border: #1b2b3d;
   --muted: #9fb2c4;
   --muted-2: #62768a;
@@ -170,7 +170,7 @@ section[id] {
 
 /* more opaque surface for image cards so they stand out from the smoke */
 .card-solid {
-  background: #050a11;
+  background: rgba(0, 0, 0, 0.5);
   border-color: #34506e;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
