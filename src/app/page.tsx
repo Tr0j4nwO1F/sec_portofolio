@@ -93,6 +93,39 @@ export default function Home() {
           </Reveal>
         </section>
 
+        {/* Achievement */}
+        <section aria-label="Achievement">
+          <Reveal>
+            <div
+              suppressHydrationWarning
+              data-glow="3"
+              className="card mx-auto flex max-w-3xl flex-col items-center gap-5 px-6 py-6 text-center sm:flex-row sm:gap-8 sm:text-left"
+            >
+              <Image
+                src="/trophy-top1.svg"
+                alt="Gold trophy with a laurel wreath"
+                width={150}
+                height={158}
+                unoptimized
+                className="h-32 w-auto shrink-0 drop-shadow-[0_0_24px_rgba(255,200,70,0.35)] sm:h-36"
+              />
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-[#ffd25a]">
+                  Achievement
+                </p>
+                <h2 className="mt-1 text-2xl font-bold sm:text-3xl">
+                  Top 1% worldwide on TryHackMe
+                </h2>
+                <p className="mt-2 text-sm text-muted sm:text-base">
+                  Ranked among the best 1% of learners on the platform
+                  internationally, through hands-on labs, rooms and
+                  challenges.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+
         {/* Social cards */}
         <section className="grid items-stretch gap-4 sm:grid-cols-[1fr_auto_1fr] sm:gap-8">
           <Reveal delay={0}>
