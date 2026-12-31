@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 40 800 450" width="800" height="450" font-family="Consolas, 'Cascadia Mono', 'Courier New', monospace">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e7f8c"/><stop offset="1" stop-color="#0b2f4a"/></linearGradient>
+<linearGradient id="ac" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffc83d"/></linearGradient>
+<radialGradient id="gl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd966" stop-opacity=".45"/><stop offset="1" stop-color="#ffd966" stop-opacity="0"/></radialGradient>
+<pattern id="gr" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#bff3f7" stroke-opacity=".22"/></pattern>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/><rect width="800" height="600" fill="url(#gr)"/>
+<circle cx="560" cy="270" r="250" fill="url(#gl)"/>
+<g transform="translate(60 8) scale(.85)">
+<rect x="70" y="110" width="520" height="350" rx="14" fill="#08141f" stroke="#1d5b73" stroke-width="2"/>
+<path d="M70 154V124a14 14 0 0 1 14-14H576a14 14 0 0 1 14 14V154Z" fill="#0f2a3d"/>
+<circle cx="96" cy="132" r="6" fill="#ef4444"/><circle cx="118" cy="132" r="6" fill="#eab308"/><circle cx="140" cy="132" r="6" fill="#22c55e"/>
+<text x="330" y="137" text-anchor="middle" font-size="15" fill="#8fd0dc">Discover</text>
+<rect x="100" y="176" width="460" height="40" rx="20" fill="#0f2a3d" stroke="#2fb4c4" stroke-width="2"/>
+<text x="124" y="202" font-size="18" fill="#ffd966">event.code<tspan fill="#8fd0dc">:</tspan><tspan fill="#8ae234">4625</tspan><tspan fill="#8fd0dc"> and </tspan><tspan fill="#34e2e2">source.ip</tspan><tspan fill="#8fd0dc">:*</tspan></text>
+<g font-size="17"><text x="100" y="262" fill="#8fd0dc">sequence by host.id</text>
+<text x="120" y="292" fill="#fce94f">[process where ...]</text>
+<text x="120" y="322" fill="#fce94f">[network where ...]</text>
+<text x="100" y="372" fill="#8fd0dc">FROM logs-* <tspan fill="#8ae234">| WHERE</tspan> <tspan fill="#8ae234">| STATS</tspan></text></g>
+<rect x="100" y="402" width="12" height="22" fill="#ffd966"/>
+</g>
+<g transform="translate(520 160)" fill="none" stroke="url(#ac)" stroke-width="14" stroke-linecap="round"><circle cx="95" cy="95" r="70"/><path d="M147 147 L205 205"/></g>
+<text x="400" y="525" text-anchor="middle" font-size="30" font-weight="700" letter-spacing="6" fill="#fff3c4">KQL · LUCENE · EQL · ES|QL</text>
+</svg>

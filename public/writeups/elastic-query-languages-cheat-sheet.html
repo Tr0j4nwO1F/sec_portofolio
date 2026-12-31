@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elastic Query Languages cheat sheet</title>
+<style>
+:root { --bg:#fff; --text:#111a24; --muted:#3d4858; --accent:#075e64; --line:#c5cfda; --code:#e6edf3; --code-text:#0a4a50; }
+@media (prefers-color-scheme: dark) { :root { --bg:#04070b; --text:#f4f8fc; --muted:#c8d3df; --accent:#66e3e9; --line:#3b4a5c; --code:#0f1823; --code-text:#bff4f6; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+main { max-width:1180px; margin:auto; padding:32px 20px 48px; }
+h1 { margin:0; font-size:2rem; }
+header p, dd { color:var(--muted); }
+header p { margin:4px 0 16px; }
+nav { display:flex; flex-wrap:wrap; gap:4px 16px; }
+a { color:var(--accent); }
+h2 { margin:40px 0 8px; font-size:1.3rem; color:var(--accent); border-bottom:2px solid var(--accent); padding-bottom:4px; }
+dl { margin:0; }
+dl div { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:4px 20px; padding:8px 0; border-bottom:1px solid var(--line); break-inside:avoid; }
+dt, dd { margin:0; }
+code { font-family:"Cascadia Mono", Consolas, monospace; font-size:.88em; color:var(--code-text); background:var(--code); border:1px solid var(--line); border-radius:4px; padding:1px 5px; overflow-wrap:anywhere; }
+dt code { display:block; width:fit-content; max-width:100%; white-space:pre-wrap; }
+dt code + code { margin-top:4px; }
+pre { margin:10px 0; padding:12px 16px; background:var(--code); border:1px solid var(--line); border-radius:6px; overflow-x:auto; font-size:.88em; }
+pre code { background:none; border:0; padding:0; overflow-wrap:normal; color:inherit; }
+h3 { margin:24px 0 4px; font-size:1.05rem; color:var(--text); }
+ol { padding-left:22px; } ol li { margin:6px 0; }
+table { width:100%; border-collapse:collapse; margin:8px 0; font-size:.93em; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--text); font-weight:700; border-bottom:2px solid var(--line); }
+pre.term { background:#05080c; color:#e6e9e3; border:1px solid #3b4a5c; line-height:1.55; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+pre.term code { color:inherit; }
+.term .ps { color:#8ae234; user-select:none; -webkit-user-select:none; } .term .ps b { color:#fff; }
+.term .c { color:#8ae234; font-weight:bold; } .term .sudo { color:#fce94f; font-weight:bold; }
+.term .o { color:#34e2e2; } .term .str { color:#fce94f; } .term .v { color:#ad7fa8; }
+.term .op { color:#ef2929; } .term .kw { color:#ad7fa8; font-weight:bold; }
+.term .p { color:#729fcf; } .term .cm { color:#a2adb9; font-style:italic; }
+.term .ph { color:#fcaf3e; }
+.term .sec { color:#34e2e2; font-weight:bold; } .term .key { color:#729fcf; }
+@media (max-width:620px) { dl div { grid-template-columns:1fr; } }
+
+.note { margin:16px 0; padding:4px 16px; border-left:3px solid var(--accent); background:var(--code); border-radius:0 6px 6px 0; }
+.note h3 { margin-top:4px; }
+
+/* ---- sidebar table of contents (built by the script at the bottom) ---- */
+html { scroll-behavior:smooth; }
+h2 { scroll-margin-top:16px; }
+h3.sub { scroll-margin-top:16px; margin:36px 0 8px; font-size:1.2rem; color:var(--text); border-bottom:1px solid var(--accent); padding-bottom:4px; }
+#toc a.item.sub { margin-left:14px; font-size:.84rem; }
+#toc { display:none; }
+@media (min-width:1000px) {
+  html.has-toc body { padding-left:var(--toc-w,280px); }
+  html.has-toc header nav { display:none; }
+  html.has-toc #toc { display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; width:var(--toc-w,280px); padding:18px 14px 14px; border-right:1px solid var(--line); background:var(--bg); z-index:10; }
+  #toc .resizer { position:absolute; top:0; right:-4px; bottom:0; width:9px; cursor:col-resize; touch-action:none; z-index:11; }
+  #toc .resizer::after { content:""; position:absolute; top:0; bottom:0; left:4px; width:2px; background:var(--accent); opacity:0; transition:opacity .15s; }
+  #toc .resizer:hover::after, #toc .resizer:focus-visible::after, html.toc-resizing #toc .resizer::after { opacity:.8; }
+  #toc .resizer:focus-visible { outline:none; }
+  html.toc-resizing, html.toc-resizing * { cursor:col-resize !important; user-select:none !important; }
+}
+#toc .back { font-size:.85rem; text-decoration:none; margin-bottom:10px; }
+#toc .back:hover { text-decoration:underline; }
+#toc .title { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:6px 2px 8px; }
+#toc input { width:100%; padding:7px 10px; margin-bottom:10px; font:inherit; font-size:.88rem; color:var(--text); background:var(--code); border:1px solid var(--line); border-radius:6px; outline:none; }
+#toc input:focus { border-color:var(--accent); }
+#toc .list { overflow-y:auto; flex:1; margin:0 -6px; padding:0 6px; }
+#toc .group { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:14px 0 4px 8px; }
+#toc a.item { display:block; padding:6px 8px; border-left:2px solid transparent; border-radius:0 5px 5px 0; color:var(--text); opacity:.82; text-decoration:none; font-size:.88rem; line-height:1.35; }
+#toc a.item:hover { opacity:1; background:var(--code); }
+#toc a.item.active { opacity:1; color:var(--accent); border-left-color:var(--accent); background:var(--code); font-weight:600; }
+#toc .empty { color:var(--muted); font-size:.85rem; padding:6px 8px; display:none; }
+/* ---- small screens: drawer sidebar, scrollable tables, tighter spacing ---- */
+#toc-btn, #toc-backdrop { display:none; }
+@media (max-width:999px) {
+  html.has-toc header nav { display:none; }
+  html.has-toc #toc { display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; width:min(86vw,320px); padding:18px 14px 14px; border-right:1px solid var(--line); background:var(--bg); z-index:30; transform:translateX(-105%); visibility:hidden; transition:transform .2s ease, visibility 0s .2s; }
+  html.toc-open #toc { transform:none; visibility:visible; transition:transform .2s ease; }
+  #toc .resizer { display:none; }
+  html.has-toc #toc-btn { display:flex; align-items:center; gap:6px; position:fixed; right:14px; bottom:14px; z-index:25; padding:10px 16px; border:1px solid var(--accent); border-radius:999px; background:var(--bg); color:var(--accent); font:600 .9rem "Segoe UI", system-ui, sans-serif; box-shadow:0 4px 16px rgba(0,0,0,.4); cursor:pointer; }
+  html.toc-open #toc-backdrop { display:block; position:fixed; inset:0; z-index:29; background:rgba(0,0,0,.55); }
+  html.toc-open { overflow:hidden; }
+}
+@media (max-width:700px) {
+  main { padding:20px 14px 80px; }
+  h1 { font-size:1.6rem; }
+  h2 { font-size:1.2rem; margin-top:32px; }
+  table { display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  th, td { padding:6px 8px; }
+  pre { padding:10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } #toc { transition:none !important; } }
+@media print {
+  #toc { display:none !important; }
+  html.has-toc body { padding-left:0; }
+  :root { --bg:#fff; --text:#000; --muted:#333; --accent:#075e64; --line:#ccc; --code:#f1f3f5; --code-text:#000; }
+  body { font-size:11px; }
+  main { padding:0; max-width:none; }
+  nav { display:none; }
+  pre { white-space:pre-wrap; }
+  h2 { margin-top:16px; break-after:avoid; }
+}
+
+/* thumbnail logo beside the title */
+.title-row { display:flex; align-items:center; gap:16px; margin:0 0 4px; }
+.title-row h1 { margin:0; min-width:0; }
+img.logo { height:64px; width:auto; aspect-ratio:16/9; object-fit:cover; flex:none; border-radius:10px; border:1px solid rgba(128,128,128,.4); }
+@media (max-width:700px) { .title-row { gap:12px; } img.logo { height:44px; border-radius:8px; } }
+
+/* more breathing room around titles (screen only) */
+@media screen {
+  .title-row { gap:20px; margin:0 0 14px; }
+  .title-row h1, h1 { line-height:1.25; }
+  h1::after { margin-top:12px; }
+  header p { margin:10px 0 22px; line-height:1.65; }
+  h2 { margin-top:56px; margin-bottom:16px; padding-bottom:8px; line-height:1.3; }
+  h3, h3.sub { margin-top:34px; margin-bottom:12px; line-height:1.35; }
+  h2 + h3, h2 + h3.sub { margin-top:22px; }
+  h2 + p, h3 + p { margin-top:0; }
+}
+@media screen and (max-width:700px) {
+  h2 { margin-top:44px; margin-bottom:14px; }
+  h3, h3.sub { margin-top:28px; margin-bottom:10px; }
+}
+</style>
+</head>
+<body>
+
+<main>
+<header>
+  <div class="title-row"><img class="logo" src="/writeups/thumbs/elastic-queries.svg" alt="" width="114" height="64"><h1>Elastic Query Languages cheat sheet</h1></div>
+  <p>Quick reference for the Elastic query languages: KQL filters, Lucene regex / ranges / fuzzy / proximity, EQL sequences, ES|QL pipes and ready-made security-event hunts. Based on TryHackMe's <em>Elastic: Query Languages</em> room plus Elastic documentation. Short and copy-paste.</p>
+  <nav>
+    <a href="#map">Which language when</a>
+    <a href="#kql">KQL: the everyday filter</a>
+    <a href="#lucene">Lucene: regex, ranges, fuzzy, proximity</a>
+    <a href="#eql">EQL: sequences and process trees</a>
+    <a href="#esql">ES|QL: pipes, stats, hunting</a>
+    <a href="#events">Security event quick queries (KQL)</a>
+    <a href="#pitfalls">Pitfalls and tips</a>
+    <a href="#sources">Sources</a>
+    
+  </nav>
+</header>
+
+<h2 id="map">Which language when</h2><table><tr><th>Language</th><th>Use it for</th><th>Where</th></tr><tr><td><strong>KQL</strong></td><td>quick filters, the default search bar</td><td>Discover, dashboards, Security app</td></tr><tr><td><strong>Lucene</strong></td><td>regex, fuzzy, proximity, boosting</td><td>Discover (switch off KQL), Query DSL <code>query_string</code></td></tr><tr><td><strong>EQL</strong></td><td>event sequences over time (threat hunting)</td><td>Security: Timelines and detection rules</td></tr><tr><td><strong>ES|QL</strong></td><td>filter + transform + aggregate with pipes</td><td>Discover (ES|QL mode), dashboards, rules</td></tr></table><p>Fields follow ECS names: <code>event.code</code>, <code>process.name</code>, <code>process.command_line</code>, <code>user.name</code>, <code>source.ip</code>, <code>destination.port</code>, <code>host.name</code>. Windows logs add <code>winlog.event_data.*</code>. Set the <strong>time range</strong> first: most "no results" are a time picker problem.</p>
+
+<h2 id="kql">KQL: the everyday filter</h2><table><tr><th>Goal</th><th>Query</th></tr><tr><td>Field equals value</td><td><code>event.code: 4625</code></td></tr><tr><td>Exact phrase</td><td><code>process.command_line: &quot;whoami /all&quot;</code></td></tr><tr><td>Any of several values</td><td><code>event.code: (4624 or 4625 or 4672)</code></td></tr><tr><td>AND / OR / NOT (any case)</td><td><code>user.name: admin and not source.ip: 10.0.0.5</code></td></tr><tr><td>Grouping</td><td><code>(event.code: 4625 or event.code: 4771) and host.name: dc01</code></td></tr><tr><td>Wildcard in value</td><td><code>process.name: power*</code>   <code>user.name: svc-*</code></td></tr><tr><td>Field wildcard</td><td><code>winlog.event_data.*: *mimikatz*</code></td></tr><tr><td>Field exists</td><td><code>process.parent.name: *</code></td></tr><tr><td>Numeric range</td><td><code>destination.port &gt;= 1 and destination.port &lt;= 1024</code></td></tr><tr><td>Date range</td><td><code>@timestamp &gt;= &quot;2026-12-01&quot; and @timestamp &lt; &quot;now-1d&quot;</code></td></tr><tr><td>Nested field (same object)</td><td><code>user.groups: { name: &quot;admins&quot; and id: 512 }</code></td></tr><tr><td>Escape specials</td><td><code>\ ( ) : &lt; &gt; &quot; *</code> e.g. <code>file.path: C\:\\Windows\\*</code></td></tr></table><div class="note"><p>KQL has <strong>no regex, fuzzy or proximity</strong>, and only filters (no sort or aggregation). For those use Lucene or ES|QL. Without a field name, KQL searches the default fields.</p></div>
+
+<h2 id="lucene">Lucene: regex, ranges, fuzzy, proximity</h2><table><tr><th>Goal</th><th>Query</th></tr><tr><td>Field and value</td><td><code>process.name:powershell.exe</code></td></tr><tr><td>Phrase / boolean</td><td><code>&quot;failed logon&quot; AND NOT user.name:SYSTEM</code></td></tr><tr><td>Must / must not</td><td><code>+event.code:4625 -user.name:svc*</code></td></tr><tr><td>Wildcards <code>?</code> one, <code>*</code> many</td><td><code>user.name:adm?n</code>   <code>host.name:web-*</code></td></tr><tr><td><strong>Regex</strong> (whole term, no <code>^ $</code>)</td><td><code>process.name:/(power|cmd)\.exe/</code></td></tr><tr><td>Inclusive range</td><td><code>destination.port:[1 TO 1024]</code></td></tr><tr><td>Exclusive / open range</td><td><code>bytes:{100 TO 500}</code>   <code>bytes:[1000 TO *]</code>   <code>bytes:&gt;=1000</code></td></tr><tr><td><strong>Fuzzy</strong> (edit distance)</td><td><code>user.name:adminstrator~2</code></td></tr><tr><td><strong>Proximity</strong> (words within N)</td><td><code>message:&quot;failed password&quot;~5</code></td></tr><tr><td>Boost a term</td><td><code>error^3 OR warning</code></td></tr><tr><td>Field exists</td><td><code>_exists_:process.parent.name</code></td></tr><tr><td>Escape with backslash</td><td><code>+ - = &amp;&amp; || &gt; &lt; ! ( ) { } [ ] ^ &quot; ~ * ? : \ /</code></td></tr></table><div class="note"><p>Regex on a <strong>text</strong> field matches individual analyzed words, not the whole value, and is case sensitive. Use the <code>.keyword</code> / keyword field for exact patterns. Keep leading wildcards (<code>*foo</code>) rare: they are slow.</p></div>
+
+<h2 id="eql">EQL: sequences and process trees</h2><pre class="term"><code><span class="cm"># category where condition</span>
+<span class="cm"># process where process.name == &quot;powershell.exe&quot; and process.args : &quot;-enc*&quot;  # &quot;:&quot; = case-insensitive, wildcards ok</span>
+<span class="cm"># file where event.type == &quot;creation&quot; and file.extension in (&quot;exe&quot;, &quot;dll&quot;, &quot;ps1&quot;)</span>
+<span class="cm"># network where destination.port in (4444, 1337) and not cidrMatch(destination.ip, &quot;10.0.0.0/8&quot;)</span>
+<span class="cm"># sequence: ordered steps, same host, within 2 minutes</span>
+<span class="c">sequence by host.id with maxspan=2m</span>
+<span class="c">  [process where process.name == &quot;winword.exe&quot;]</span>
+<span class="c">  [process where process.parent.name == &quot;winword.exe&quot; and process.name in (&quot;cmd.exe&quot;, &quot;powershell.exe&quot;)]</span>
+<span class="c">  [network where process.name == &quot;powershell.exe&quot;]</span>
+<span class="cm"># five failures then a success for the same user</span>
+<span class="c">sequence by user.name</span>
+<span class="c">  [authentication where event.outcome == &quot;failure&quot;] with runs=5</span>
+<span class="c">  [authentication where event.outcome == &quot;success&quot;]</span></code></pre><p>Operators: <code>== != &lt; &gt; : like like~ in in~ and or not</code>. Functions: <code>wildcard()</code>, <code>cidrMatch()</code>, <code>length()</code>, <code>stringContains()</code>. Needs <code>@timestamp</code> and <code>event.category</code>.</p>
+
+<h2 id="esql">ES|QL: pipes, stats, hunting</h2><pre class="term"><code><span class="cm"># one query per line; each | passes rows to the next command</span>
+<span class="c">FROM logs-* | WHERE event.code == &quot;4625&quot; AND @timestamp &gt; NOW() - 1 day</span>
+<span class="c">FROM logs-* | WHERE event.code == &quot;4625&quot; | STATS fails = COUNT(*) BY source.ip | SORT fails DESC | LIMIT 10</span>
+<span class="c">FROM logs-* | WHERE process.name LIKE &quot;power*&quot; | KEEP @timestamp, host.name, user.name, process.command_line</span>
+<span class="c">FROM logs-* | WHERE process.command_line RLIKE &quot;.*-enc(odedcommand)? .*&quot;</span>
+<span class="c">FROM logs-* | EVAL hour = DATE_TRUNC(1 hour, @timestamp) | STATS n = COUNT(*) BY hour | SORT hour</span>
+<span class="c">FROM logs-* | STATS hosts = COUNT_DISTINCT(host.name) BY user.name | WHERE hosts &gt; 3</span>
+<span class="c">FROM logs-* | DISSECT message &quot;%{ip} - %{user} [%{ts}]&quot; | KEEP ip, user</span></code></pre><p>Commands: <code>FROM WHERE KEEP DROP EVAL STATS BY SORT LIMIT DISSECT GROK RENAME</code>. Functions: <code>COUNT COUNT_DISTINCT SUM AVG MIN MAX DATE_TRUNC NOW TO_LOWER</code>. Operators: <code>== != LIKE RLIKE IN IS NULL</code>.</p>
+
+<h2 id="events">Security event quick queries (KQL)</h2><table><tr><th>Hunt</th><th>Query</th></tr><tr><td>Failed logons (Windows)</td><td><code>event.code: 4625</code></td></tr><tr><td>Successful logon, admin rights</td><td><code>event.code: (4624 or 4672) and user.name: admin*</code></td></tr><tr><td>New process, suspicious shells</td><td><code>event.code: 4688 and process.name: (cmd.exe or powershell.exe or wscript.exe)</code></td></tr><tr><td>Sysmon process creation</td><td><code>event.code: 1 and process.parent.name: winword.exe</code></td></tr><tr><td>Sysmon network connection</td><td><code>event.code: 3 and destination.port: (4444 or 1337)</code></td></tr><tr><td>User created / added to group</td><td><code>event.code: (4720 or 4732)</code></td></tr><tr><td>Audit log cleared</td><td><code>event.code: (1102 or 104)</code></td></tr><tr><td>PowerShell script block</td><td><code>event.code: 4104 and message: *Invoke-Mimikatz*</code></td></tr><tr><td>SSH brute force (Linux)</td><td><code>message: &quot;Failed password&quot; and event.dataset: system.auth</code></td></tr></table>
+
+<h2 id="pitfalls">Pitfalls and tips</h2><ul><li>No results? Check the <strong>time range</strong>, the data view and the field name spelling first.</li><li><code>text</code> vs <code>keyword</code> fields: exact match, regex and wildcards belong on the keyword field.</li><li>KQL accepts <code>and</code> / <code>AND</code>; in Lucene only uppercase <code>AND OR NOT</code> are operators.</li><li>In ES|QL put the most selective <code>WHERE</code> first and <code>LIMIT</code> early while exploring.</li><li>EQL and ES|QL use double quotes; escape backslashes in paths (<code>&quot;C:\\Windows\\*&quot;</code>).</li><li>Click a value in Discover to build a filter, then read the generated query to learn the syntax.</li></ul>
+
+<h2 id="sources">Sources</h2><ul>
+<li><a href="https://tryhackme.com/room/advancedelkqueries">TryHackMe: Elastic: Query Languages</a> (topics: languages and syntax, nested data, regexp, ranges, proximity searches, querying security events)</li>
+<li><a href="https://www.elastic.co/docs/explore-analyze/query-filter/languages">Elastic docs: query languages</a>, <a href="https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql">KQL</a>, <a href="https://www.elastic.co/docs/explore-analyze/query-filter/languages/lucene-query-syntax">Lucene syntax</a>, <a href="https://www.elastic.co/docs/reference/query-languages/eql">EQL</a>, <a href="https://www.elastic.co/docs/reference/query-languages/esql">ES|QL</a></li>
+</ul>
+<p>Short reference in my own words. The room's topic list comes from its public description (the room page itself was not readable); the queries are standard Elastic syntax, so test them in your own data view because field names vary by integration. Flags and quiz answers are intentionally left out.</p>
+
+
+</main>
+<aside id="toc" aria-label="Table of contents"></aside>
+<script>
+(function () {
+  var heads = Array.prototype.slice.call(document.querySelectorAll("main h2[id], main h3[id]"));
+  var toc = document.getElementById("toc");
+  if (!heads.length || !toc) return;
+
+  toc.innerHTML = '<a class="back" href="/writeups">&larr; Back to Write Ups</a>' +
+    '<div class="title">Contents</div>' +
+    '<input type="search" placeholder="Filter sections..." aria-label="Filter sections">' +
+    '<div class="list"></div>';
+  var list = toc.querySelector(".list");
+  var input = toc.querySelector("input");
+
+  var links = [], groups = [], tutorials = false;
+  function addGroup(label) {
+    var g = document.createElement("div"); g.className = "group"; g.textContent = label;
+    list.appendChild(g); groups.push(g); return g;
+  }
+  addGroup("Reference");
+  heads.forEach(function (h) {
+    if (!tutorials && /^Tutorial/i.test(h.textContent)) { tutorials = true; addGroup("Tutorials"); }
+    var a = document.createElement("a");
+    a.className = "item" + (h.tagName === "H3" ? " sub" : ""); a.href = "#" + h.id; a.textContent = h.textContent.replace(/\s+/g, " ").trim();
+    list.appendChild(a); links.push({ a: a, h: h });
+  });
+  var empty = document.createElement("div"); empty.className = "empty"; empty.textContent = "No matching section.";
+  list.appendChild(empty);
+  // adjustable sidebar width (drag the right edge; arrows resize, double-click resets)
+  (function () {
+    var MIN = 220, DEF = 280, KEY = "writeups-toc-width", root = document.documentElement;
+    function max() { return Math.max(MIN, Math.min(520, Math.round(window.innerWidth * 0.45))); }
+    function clamp(w) { return Math.max(MIN, Math.min(max(), Math.round(w))); }
+    var width = DEF;
+    try { var saved = parseInt(localStorage.getItem(KEY), 10); if (saved) width = saved; } catch (e) {}
+    function apply(w, save) {
+      width = clamp(w);
+      root.style.setProperty("--toc-w", width + "px");
+      handle.setAttribute("aria-valuenow", width);
+      if (save) { try { localStorage.setItem(KEY, width); } catch (e) {} }
+    }
+    var handle = document.createElement("div");
+    handle.className = "resizer"; handle.setAttribute("role", "separator");
+    handle.setAttribute("aria-orientation", "vertical"); handle.setAttribute("aria-label", "Resize sidebar");
+    handle.setAttribute("aria-valuemin", MIN); handle.setAttribute("aria-valuemax", max());
+    handle.tabIndex = 0; handle.title = "Drag to resize (double-click to reset)";
+    toc.appendChild(handle);
+    apply(width, false);
+    handle.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); handle.setPointerCapture(e.pointerId); root.classList.add("toc-resizing");
+    });
+    handle.addEventListener("pointermove", function (e) {
+      if (handle.hasPointerCapture(e.pointerId)) apply(e.clientX, false);
+    });
+    function stop(e) {
+      if (!handle.hasPointerCapture(e.pointerId)) return;
+      handle.releasePointerCapture(e.pointerId); root.classList.remove("toc-resizing"); apply(width, true);
+    }
+    handle.addEventListener("pointerup", stop); handle.addEventListener("pointercancel", stop);
+    handle.addEventListener("dblclick", function () { apply(DEF, true); });
+    handle.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") { apply(width - 20, true); e.preventDefault(); }
+      else if (e.key === "ArrowRight") { apply(width + 20, true); e.preventDefault(); }
+      else if (e.key === "Home") { apply(MIN, true); e.preventDefault(); }
+      else if (e.key === "End") { apply(max(), true); e.preventDefault(); }
+    });
+    window.addEventListener("resize", function () { handle.setAttribute("aria-valuemax", max()); apply(width, false); });
+  })();
+  // small screens: floating "Contents" button opens the sidebar as a drawer
+  (function () {
+    var root = document.documentElement;
+    var btn = document.createElement("button");
+    btn.id = "toc-btn"; btn.type = "button"; btn.setAttribute("aria-controls", "toc"); btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = "&#9776; Contents";
+    var back = document.createElement("div"); back.id = "toc-backdrop";
+    document.body.appendChild(btn); document.body.appendChild(back);
+    function setOpen(o) { root.classList.toggle("toc-open", o); btn.setAttribute("aria-expanded", o ? "true" : "false"); }
+    btn.addEventListener("click", function () { setOpen(!root.classList.contains("toc-open")); });
+    back.addEventListener("click", function () { setOpen(false); });
+    toc.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a.item")) setOpen(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+    window.addEventListener("resize", function () { if (window.innerWidth >= 1000) setOpen(false); });
+  })();
+  document.documentElement.classList.add("has-toc");
+
+  input.addEventListener("input", function () {
+    var q = input.value.trim().toLowerCase(), shown = 0;
+    links.forEach(function (l) {
+      var ok = !q || l.a.textContent.toLowerCase().indexOf(q) !== -1;
+      l.a.style.display = ok ? "" : "none"; if (ok) shown++;
+    });
+    groups.forEach(function (g) { g.style.display = q ? "none" : ""; });
+    empty.style.display = shown ? "none" : "block";
+  });
+
+  // highlight the section currently being read
+  var current = null, ticking = false;
+  function update() {
+    ticking = false;
+    var pick = links[0];
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].h.getBoundingClientRect().top <= 80) pick = links[i]; else break;
+    }
+    if (pick === current) return;
+    if (current) current.a.classList.remove("active");
+    current = pick; current.a.classList.add("active");
+    var r = current.a.getBoundingClientRect(), lr = list.getBoundingClientRect();
+    if (r.top < lr.top || r.bottom > lr.bottom) current.a.scrollIntoView({ block: "center" });
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
+</body>
+</html>

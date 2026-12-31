@@ -15,6 +15,16 @@ export type Writeup = {
 // The HTML files live in public/writeups/.
 const ALL_WRITEUPS: Writeup[] = [
   {
+    tag: "Elastic",
+    title: "Elastic Query Languages: Cheat Sheet",
+    description:
+      "Quick reference for KQL, Lucene (regex, ranges, fuzzy, proximity), EQL sequences and ES|QL pipes, with ready-made security-event hunts.",
+    href: "/writeups/elastic-query-languages-cheat-sheet.html",
+    preview: "/writeups/thumbs/elastic-queries.svg",
+    date: "2026-12-31",
+    category: "cheatsheet",
+  },
+  {
     tag: "Regex",
     title: "Regular Expressions: Cheat Sheet & Tutorials",
     description:
