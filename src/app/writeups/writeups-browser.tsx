@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Reveal from "../reveal";
 import SectionTitle from "../section-title";
 import WriteupCard from "../writeup-card";
@@ -12,8 +12,50 @@ const SECTIONS: { id: string; title: string; category: WriteupCategory }[] = [
   { id: "walkthrough", title: "Walkthrough", category: "walkthrough" },
 ];
 
+// Realistic things a visitor would look for, shown one after another.
+const HINTS = [
+  "Search write-ups, cheat sheets, tools…",
+  "Try “linux hardening”",
+  "Try “windows”",
+  "Try “AI prompt injection”",
+  "Try “sudo privilege escalation”",
+  "Try “file investigation”",
+  "Try “supply chain”",
+];
+
+type Phase = "in" | "out" | "pre";
+
+function useRotatingHint(active: boolean) {
+  const [idx, setIdx] = useState(0);
+  const [phase, setPhase] = useState<Phase>("in");
+
+  useEffect(() => {
+    if (!active) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const loop = setInterval(() => {
+      setPhase("out"); // fade + slide up
+      timers.push(
+        setTimeout(() => {
+          setIdx((i) => (i + 1) % HINTS.length);
+          setPhase("pre"); // park below, invisible
+          timers.push(setTimeout(() => setPhase("in"), 40)); // glide in
+        }, 380),
+      );
+    }, 3600);
+    return () => {
+      clearInterval(loop);
+      timers.forEach(clearTimeout);
+    };
+  }, [active]);
+
+  return { hint: HINTS[idx], phase };
+}
+
 export default function WriteupsBrowser({ items }: { items: Writeup[] }) {
   const [query, setQuery] = useState("");
+
+  const { hint, phase } = useRotatingHint(query === "");
 
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   const filtered = useMemo(
@@ -28,11 +70,16 @@ export default function WriteupsBrowser({ items }: { items: Writeup[] }) {
 
   return (
     <>
-      <div className="mx-auto -mb-8 w-full max-w-2xl sm:-mb-12">
+      <div className="mx-auto -mb-8 flex w-full max-w-2xl flex-col items-center sm:-mb-12">
         <label htmlFor="writeup-search" className="sr-only">
           Search write-ups
         </label>
-        <div className="card-solid relative flex items-center rounded-full border border-card-border focus-within:border-accent">
+        {/* Starts compact, grows smoothly when focused or while a query is typed. */}
+        <div
+          className={`card-solid relative flex max-w-full items-center rounded-full border transition-[width,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none focus-within:w-full focus-within:border-accent focus-within:shadow-[0_0_0_4px_rgba(46,196,201,0.12)] ${
+            query ? "w-full border-accent" : "w-[23rem] border-card-border"
+          }`}
+        >
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
@@ -50,10 +97,24 @@ export default function WriteupsBrowser({ items }: { items: Writeup[] }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search write-ups, cheat sheets, tools…"
+            aria-label="Search write-ups"
             autoComplete="off"
             className="min-w-0 flex-1 bg-transparent px-3 py-3 text-base text-foreground outline-none placeholder:text-muted-2"
           />
+          {!query && (
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute left-12 right-4 truncate text-sm text-muted-2 sm:text-base motion-reduce:transition-none ${
+                phase === "pre"
+                  ? "translate-y-2 opacity-0 transition-none"
+                  : phase === "out"
+                    ? "-translate-y-2 opacity-0 transition-[opacity,transform] duration-300 ease-in"
+                    : "translate-y-0 opacity-100 transition-[opacity,transform] duration-500 ease-out"
+              }`}
+            >
+              {hint}
+            </span>
+          )}
           {query && (
             <button
               type="button"
