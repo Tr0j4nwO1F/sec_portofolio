@@ -15,6 +15,16 @@ export type Writeup = {
 // The HTML files live in public/writeups/.
 const ALL_WRITEUPS: Writeup[] = [
   {
+    tag: "Regex",
+    title: "Regular Expressions: Cheat Sheet & Tutorials",
+    description:
+      "Charsets, wildcards, quantifiers, anchors, groups and lookarounds, plus grep/sed/awk commands, ready-made security patterns and four log-hunting labs.",
+    href: "/writeups/regex-cheat-sheet.html",
+    preview: "/writeups/thumbs/regex.svg",
+    date: "2026-12-31",
+    category: "cheatsheet",
+  },
+  {
     tag: "WIN",
     title: "Windows Hardening: Cheat Sheet & Tutorials",
     description:
