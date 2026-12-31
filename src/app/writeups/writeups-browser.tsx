@@ -25,6 +25,10 @@ const HINTS = [
 
 type Phase = "in" | "out" | "pre";
 
+const OUT_STEP = 45; // ms between words fading out
+const IN_STEP = 90; // ms between words fading in
+const OUT_FADE = 320;
+
 function useRotatingHint(active: boolean) {
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<Phase>("in");
@@ -33,20 +37,24 @@ function useRotatingHint(active: boolean) {
     if (!active) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
+    let current = idx;
     const loop = setInterval(() => {
-      setPhase("out"); // fade + slide up
+      const words = HINTS[current].split(" ").length;
+      setPhase("out"); // words fade out one after another
       timers.push(
         setTimeout(() => {
-          setIdx((i) => (i + 1) % HINTS.length);
-          setPhase("pre"); // park below, invisible
-          timers.push(setTimeout(() => setPhase("in"), 40)); // glide in
-        }, 380),
+          current = (current + 1) % HINTS.length;
+          setIdx(current);
+          setPhase("pre"); // all words parked, invisible
+          timers.push(setTimeout(() => setPhase("in"), 50)); // fade in word by word
+        }, OUT_FADE + (words - 1) * OUT_STEP),
       );
-    }, 3600);
+    }, 4200);
     return () => {
       clearInterval(loop);
       timers.forEach(clearTimeout);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
   return { hint: HINTS[idx], phase };
@@ -104,15 +112,30 @@ export default function WriteupsBrowser({ items }: { items: Writeup[] }) {
           {!query && (
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute left-12 right-4 truncate text-sm text-muted-2 sm:text-base motion-reduce:transition-none ${
-                phase === "pre"
-                  ? "translate-y-2 opacity-0 transition-none"
-                  : phase === "out"
-                    ? "-translate-y-2 opacity-0 transition-[opacity,transform] duration-300 ease-in"
-                    : "translate-y-0 opacity-100 transition-[opacity,transform] duration-500 ease-out"
-              }`}
+              className="pointer-events-none absolute left-12 right-4 overflow-hidden whitespace-nowrap text-sm text-muted-2 sm:text-base"
             >
-              {hint}
+              {hint.split(" ").map((word, i) => (
+                <span
+                  key={`${hint}-${i}`}
+                  style={{
+                    transitionDelay:
+                      phase === "in"
+                        ? `${i * IN_STEP}ms`
+                        : phase === "out"
+                          ? `${i * OUT_STEP}ms`
+                          : "0ms",
+                  }}
+                  className={`mr-[0.3em] inline-block motion-reduce:transition-none ${
+                    phase === "pre"
+                      ? "translate-y-1.5 opacity-0 blur-[2px] transition-none"
+                      : phase === "out"
+                        ? "-translate-y-1.5 opacity-0 blur-[2px] transition-[opacity,transform,filter] duration-300 ease-in"
+                        : "translate-y-0 opacity-100 blur-0 transition-[opacity,transform,filter] duration-500 ease-out"
+                  }`}
+                >
+                  {word}
+                </span>
+              ))}
             </span>
           )}
           {query && (
