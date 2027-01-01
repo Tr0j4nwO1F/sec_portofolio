@@ -14,6 +14,7 @@ const CERTIFICATIONS = [
 
 // Newest first: sorted by the earned date, so just add new entries anywhere.
 const CERTIFICATES = [
+  { name: "Advent of Cyber 2026", provider: "TryHackMe", icon: "/aoc2026.png", date: "1 January 2027", pos: "object-left" },
   { name: "Pre Security", provider: "TryHackMe", icon: "/presecurity.png", date: "10 October 2026" },
   { name: "Cyber Security 101", provider: "TryHackMe", icon: "/cybersec101.webp", date: "26 October 2026" },
 ].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
@@ -179,7 +180,7 @@ export default function Home() {
                       alt={cert.name}
                       fill
                       sizes="(min-width: 1280px) 130px, (min-width: 640px) 208px, 144px"
-                      className="object-cover"
+                      className={`object-cover ${"pos" in cert ? cert.pos : ""}`}
                     />
                   </span>
                   <div className="flex min-w-0 flex-col justify-center text-left">
