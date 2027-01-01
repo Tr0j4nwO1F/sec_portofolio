@@ -14,7 +14,7 @@ const CERTIFICATIONS = [
 
 // Newest first: sorted by the earned date, so just add new entries anywhere.
 const CERTIFICATES = [
-  { name: "Advent of Cyber 2026", provider: "TryHackMe", icon: "/aoc2026.png", date: "1 January 2027", pos: "object-left" },
+  { name: "Advent of Cyber 2026", provider: "TryHackMe", icon: "/aoc-thumb.png", date: "1 January 2027", pos: "object-top" },
   { name: "Pre Security", provider: "TryHackMe", icon: "/presecurity.png", date: "10 October 2026" },
   { name: "Cyber Security 101", provider: "TryHackMe", icon: "/cybersec101.webp", date: "26 October 2026" },
 ].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
