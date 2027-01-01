@@ -14,8 +14,8 @@ const CERTIFICATIONS = [
 
 // Newest first: sorted by the earned date, so just add new entries anywhere.
 const CERTIFICATES = [
-  { name: "Pre Security", provider: "TryHackMe", icon: "/presecurity.png", date: "10 October 2026", href: "#" },
-  { name: "Cyber Security 101", provider: "TryHackMe", icon: "/cybersec101.webp", date: "26 October 2026", href: "#" },
+  { name: "Pre Security", provider: "TryHackMe", icon: "/presecurity.png", date: "10 October 2026" },
+  { name: "Cyber Security 101", provider: "TryHackMe", icon: "/cybersec101.webp", date: "26 October 2026" },
 ].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 
 function GithubIcon() {
@@ -188,14 +188,6 @@ export default function Home() {
                     <span className="mt-1 text-xs text-muted-2">
                       Earned {cert.date}
                     </span>
-                    <a
-                      href={cert.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2 text-sm font-medium text-link hover:underline xl:text-[13px]"
-                    >
-                      View Certificate →
-                    </a>
                   </div>
                 </div>
               </Reveal>
