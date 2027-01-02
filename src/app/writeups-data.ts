@@ -15,6 +15,16 @@ export type Writeup = {
 // The HTML files live in public/writeups/.
 const ALL_WRITEUPS: Writeup[] = [
   {
+    tag: "Sysmon",
+    title: "Sysmon: Config Rules & Threat Hunting Cheat Sheet",
+    description:
+      "Sysmon event IDs, XML rules (RuleGroup, include/exclude, conditions), four worked examples, PowerShell Get-WinEvent hunting and reverse-shell triage.",
+    href: "/writeups/sysmon-cheat-sheet.html",
+    preview: "/writeups/thumbs/sysmon.svg",
+    date: "2027-01-02",
+    category: "cheatsheet",
+  },
+  {
     tag: "Elastic",
     title: "Elastic Query Languages: Cheat Sheet",
     description:
